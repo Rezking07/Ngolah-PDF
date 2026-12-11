@@ -1,0 +1,343 @@
+{
+  "app": {
+    "tagline": "Free PDF tools that run in your browser"
+  },
+  "nav": {
+    "allTools": "All tools",
+    "about": "About & privacy",
+    "language": "Language",
+    "theme": "Toggle theme",
+    "menu": "Menu"
+  },
+  "home": {
+    "title": "PDF jobs, minus the hassle",
+    "subtitle": "Combine, split, shrink, convert and sign PDFs. Free, no sign-up, and most tools work right on your device.",
+    "search": "Search tools, e.g. \"merge\" or \"word\"",
+    "noResults": "No tool matches \"{{q}}\".",
+    "clearSearch": "Clear search",
+    "filterLabel": "Tool category"
+  },
+  "cat": {
+    "all": "All",
+    "organize": "Organize",
+    "optimize": "Optimize",
+    "convert": "Convert",
+    "edit": "Edit",
+    "security": "Security"
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "Merge PDF",
+      "desc": "Join several PDFs into one file, in the order you choose.",
+      "action": "Merge",
+      "keywords": "combine join gabung"
+    },
+    "combine": {
+      "name": "Merge PDFs & Images",
+      "desc": "Mix PDFs and photos (JPG, PNG, WebP) into one tidy PDF.",
+      "action": "Merge",
+      "keywords": "photo image jpg png scan combine"
+    },
+    "split-pdf": {
+      "name": "Split PDF",
+      "desc": "Pull out certain pages or turn every page into its own file.",
+      "action": "Split",
+      "keywords": "extract cut pisah"
+    },
+    "rotate-pdf": {
+      "name": "Rotate PDF",
+      "desc": "Turn all pages at once, or one at a time.",
+      "action": "Save rotation",
+      "keywords": "orientation turn putar"
+    },
+    "organize-pdf": {
+      "name": "Organize Pages",
+      "desc": "Reorder, delete, duplicate or insert blank pages.",
+      "action": "Save order",
+      "keywords": "reorder remove pages delete sort"
+    },
+    "compress-pdf": {
+      "name": "Compress PDF",
+      "desc": "Make the file smaller so it is easy to send or upload.",
+      "action": "Compress",
+      "keywords": "shrink size reduce kecilkan"
+    },
+    "jpg-to-pdf": {
+      "name": "Images to PDF",
+      "desc": "Turn JPG, PNG or WebP photos into a PDF on the paper size you pick.",
+      "action": "Create PDF",
+      "keywords": "jpg png photo convert"
+    },
+    "pdf-to-jpg": {
+      "name": "PDF to Images",
+      "desc": "Save every PDF page as a JPG file.",
+      "action": "Convert to JPG",
+      "keywords": "jpg image convert"
+    },
+    "word-to-pdf": {
+      "name": "Word to PDF",
+      "desc": "Turn DOC or DOCX documents into PDF.",
+      "action": "Convert to PDF",
+      "keywords": "docx doc convert"
+    },
+    "ppt-to-pdf": {
+      "name": "PowerPoint to PDF",
+      "desc": "Turn PPT or PPTX slides into PDF.",
+      "action": "Convert to PDF",
+      "keywords": "pptx slides presentation"
+    },
+    "excel-to-pdf": {
+      "name": "Excel to PDF",
+      "desc": "Turn XLS or XLSX spreadsheets into PDF.",
+      "action": "Convert to PDF",
+      "keywords": "xlsx spreadsheet sheet"
+    },
+    "pdf-to-word": {
+      "name": "PDF to Word",
+      "desc": "Turn a PDF into an editable DOCX document.",
+      "action": "Convert to Word",
+      "keywords": "docx edit convert"
+    },
+    "pdf-to-excel": {
+      "name": "PDF to Excel",
+      "desc": "Pull tables out of a PDF into an XLSX spreadsheet.",
+      "action": "Convert to Excel",
+      "keywords": "xlsx table"
+    },
+    "pdf-to-ppt": {
+      "name": "PDF to PowerPoint",
+      "desc": "Make every PDF page a PPTX slide.",
+      "action": "Convert to PowerPoint",
+      "keywords": "pptx slides"
+    },
+    "edit-pdf": {
+      "name": "Add Text & Images",
+      "desc": "Write text or place pictures on top of PDF pages.",
+      "action": "Save PDF",
+      "keywords": "edit write annotate text image"
+    },
+    "watermark-pdf": {
+      "name": "Watermark",
+      "desc": "Stamp text on every page and set its size, colour and transparency.",
+      "action": "Add watermark",
+      "keywords": "stamp watermark"
+    },
+    "page-numbers": {
+      "name": "Page Numbers",
+      "desc": "Add page numbers in the position and format you want.",
+      "action": "Add numbers",
+      "keywords": "numbering pages"
+    },
+    "sign-pdf": {
+      "name": "Sign PDF",
+      "desc": "Draw or type your signature and place it on the document.",
+      "action": "Save PDF",
+      "keywords": "signature sign"
+    },
+    "protect-pdf": {
+      "name": "Protect PDF",
+      "desc": "Lock a PDF with a password (AES-256 encryption).",
+      "action": "Protect PDF",
+      "keywords": "password encrypt lock"
+    },
+    "unlock-pdf": {
+      "name": "Unlock PDF",
+      "desc": "Remove the password from your own PDF (you need to know it).",
+      "action": "Unlock",
+      "keywords": "password decrypt remove"
+    }
+  },
+  "privacy": {
+    "browser": "Processed on your device",
+    "browserLong": "Your file is never sent anywhere.",
+    "server": "Processed on our server",
+    "serverLong": "Sent over HTTPS and deleted as soon as it is done."
+  },
+  "upload": {
+    "drop": "Drag files here",
+    "or": "or",
+    "choose": "Choose files",
+    "chooseMore": "Add files",
+    "accepts": "Formats: {{formats}}",
+    "maxSize": "Max {{size}} per file",
+    "dragActive": "Drop to add",
+    "wrongType": "{{name}} is not supported by this tool.",
+    "tooBig": "{{name}} is too large (max {{size}}).",
+    "empty": "{{name}} is empty (0 bytes).",
+    "single": "This tool works on one file. We kept the first one."
+  },
+  "work": {
+    "files": "Files ({{count}})",
+    "options": "Settings",
+    "remove": "Remove {{name}}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "dragHint": "Drag to reorder, or use the arrow buttons.",
+    "needMore": "Add at least {{count}} files.",
+    "pages": "{{count}} pages",
+    "locked": "Password protected",
+    "lockedHint": "Open it first with the \"Unlock PDF\" tool.",
+    "broken": "Damaged file or not a valid PDF",
+    "loading": "Reading file…",
+    "startOver": "Start over",
+    "processing": "Working…",
+    "back": "Back to all tools",
+    "optionsMobile": "Show settings"
+  },
+  "server": {
+    "checking": "Checking the conversion server…",
+    "waking": "Waking the server up. This can take up to a minute because the free server sleeps when idle.",
+    "ready": "Server ready",
+    "down": "Can't reach the conversion server. Please try again in a moment.",
+    "unconfigured": "No conversion server is set up for this site. Browser tools still work.",
+    "retry": "Try again",
+    "tooBig": "File is too large for the server (max {{size}}).",
+    "failed": "The server could not process the file: {{reason}}"
+  },
+  "result": {
+    "title": "Done!",
+    "titleMany": "Done! {{count}} files ready to download.",
+    "download": "Download",
+    "downloadZip": "Download all (ZIP)",
+    "sizeChange": "{{before}} → {{after}}",
+    "saved": "{{pct}}% smaller",
+    "noSaving": "This file is already compact. We gave you the original back.",
+    "continue": "Continue with another tool",
+    "again": "Process another file",
+    "previewNote": "Processed on your device."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "generic": "Something went wrong while processing: {{message}}",
+    "tryAgain": "Try again"
+  },
+  "opt": {
+    "pageSize": "Paper size",
+    "pageSizeFit": "Same as image",
+    "orientation": "Orientation",
+    "auto": "Automatic",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "margin": "Margin",
+    "marginNone": "None",
+    "marginSmall": "Small",
+    "marginBig": "Large",
+    "imagesHeading": "For pages made from images",
+    "splitMode": "How to split",
+    "splitRanges": "By ranges",
+    "splitRangesHint": "Each range becomes one file. Example: 1-3, 5, 8-10",
+    "splitEvery": "Every page as its own file",
+    "splitExtract": "Pull certain pages into one file",
+    "splitExtractHint": "Example: 1, 3, 5-7",
+    "ranges": "Pages",
+    "rangeInvalid": "Invalid range. Use numbers 1–{{max}}, e.g. 1-3, 5",
+    "rotateAll": "Rotate all",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "rotatePage": "Rotate page {{n}}",
+    "deletePage": "Delete page {{n}}",
+    "restorePage": "Restore page {{n}}",
+    "duplicatePage": "Duplicate page {{n}}",
+    "addBlank": "Insert blank page",
+    "page": "P. {{n}}",
+    "blank": "Blank",
+    "pagesKept": "Keeping {{kept}} of {{total}} pages",
+    "level": "Compression level",
+    "levelLow": "Light",
+    "levelLowHint": "Best quality, slightly smaller",
+    "levelMedium": "Recommended",
+    "levelMediumHint": "A balance of quality and size",
+    "levelHigh": "Maximum",
+    "levelHighHint": "Smallest file, softer images",
+    "quality": "Image quality",
+    "qualityNormal": "Normal (150 dpi)",
+    "qualityHigh": "High (300 dpi)",
+    "text": "Text",
+    "textPlaceholder": "CONFIDENTIAL",
+    "fontSize": "Font size",
+    "color": "Colour",
+    "opacity": "Transparency",
+    "rotation": "Angle",
+    "layout": "Layout",
+    "layoutCenter": "Once, centred",
+    "layoutTile": "Repeated (tiled)",
+    "position": "Position",
+    "pos-bottom-center": "Bottom centre",
+    "pos-bottom-right": "Bottom right",
+    "pos-bottom-left": "Bottom left",
+    "pos-top-center": "Top centre",
+    "pos-top-right": "Top right",
+    "pos-top-left": "Top left",
+    "format": "Format",
+    "fmt-n": "1",
+    "fmt-n-of": "1 / 10",
+    "fmt-page-n-of": "Page 1 of 10",
+    "pageWord": "Page {{n}} of {{total}}",
+    "startAt": "Start numbering at",
+    "skipFirst": "Skip the first page (cover)",
+    "password": "Password",
+    "passwordConfirm": "Repeat password",
+    "passwordMismatch": "Passwords do not match.",
+    "passwordShort": "At least 4 characters.",
+    "passwordStrength": "Strength: {{level}}",
+    "strengthWeak": "weak",
+    "strengthOk": "fair",
+    "strengthStrong": "strong",
+    "showPassword": "Show password",
+    "unlockHint": "Leave empty if the PDF is only restricted (opens without a password but cannot be printed or copied).",
+    "wrongPassword": "Wrong password. Check it and try again.",
+    "notEncrypted": "This PDF is not locked. Nothing to unlock.",
+    "officeNote": "Converted with LibreOffice. Complex layouts may look slightly different.",
+    "pdfToOfficeNote": "Scanned PDFs (photos) have no text, so the result will be images. Tables and complex layouts may need tidying.",
+    "rotateAllLeft": "Rotate all left",
+    "rotateAllRight": "Rotate all right"
+  },
+  "editor": {
+    "addSignature": "Add signature",
+    "addText": "Add text",
+    "addImage": "Add image",
+    "hint": "Use the buttons above to add something, then drag it into place. Drag the bottom-right corner to resize.",
+    "empty": "Nothing placed yet.",
+    "delete": "Delete",
+    "duplicateAll": "Copy to every page",
+    "objects": "{{count}} items placed",
+    "targetPage": "Place on page",
+    "textValue": "Text",
+    "edit": "Edit",
+    "zoom": "Zoom",
+    "object": "Item on page {{n}}. Use the arrow keys to move it."
+  },
+  "signature": {
+    "title": "Create your signature",
+    "draw": "Draw",
+    "type": "Type",
+    "upload": "Upload",
+    "drawHint": "Draw your signature with a mouse or finger in this box.",
+    "clear": "Clear",
+    "name": "Your name",
+    "style": "Handwriting style",
+    "uploadHint": "A PNG with a transparent background looks best.",
+    "color": "Ink colour",
+    "use": "Use signature",
+    "cancel": "Cancel"
+  },
+  "about": {
+    "title": "About OlahPDF",
+    "intro": "OlahPDF is a portfolio project: a set of free PDF tools with no account. The source code is open.",
+    "whereTitle": "Where are your files processed?",
+    "whereBody": "Most tools run right in your browser with pdf-lib and pdf.js, so the file never leaves your device. Tools that need LibreOffice or Ghostscript (Office conversion and compression) send the file to the conversion server over HTTPS. The server works in a temporary folder and deletes it straight away. File names and contents are never logged.",
+    "tool": "Tool",
+    "where": "Where",
+    "notTitle": "What it does not do",
+    "notBody": "No accounts, ads, trackers or file storage. Unlock only works if you know the password; there is no password guessing.",
+    "credits": "Built with React, pdf-lib, pdf.js, LibreOffice, Ghostscript and pdf2docx."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This address does not exist. A typo, maybe?",
+    "home": "Go home"
+  },
+  "footer": {
+    "made": "Open-source portfolio project. Not affiliated with any PDF service."
+  }
+}

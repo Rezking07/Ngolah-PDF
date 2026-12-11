@@ -1,0 +1,343 @@
+{
+  "app": {
+    "tagline": "Alat PDF gratis yang bekerja di browser Anda"
+  },
+  "nav": {
+    "allTools": "Semua alat",
+    "about": "Tentang & privasi",
+    "language": "Bahasa",
+    "theme": "Ganti tema",
+    "menu": "Menu"
+  },
+  "home": {
+    "title": "Olah PDF tanpa ribet",
+    "subtitle": "Gabung, pisah, kecilkan, ubah format, dan tanda tangani PDF. Gratis, tanpa daftar, dan sebagian besar alat bekerja langsung di perangkat Anda.",
+    "search": "Cari alat, mis. \"gabung\" atau \"word\"",
+    "noResults": "Tidak ada alat yang cocok dengan \"{{q}}\".",
+    "clearSearch": "Hapus pencarian",
+    "filterLabel": "Kategori alat"
+  },
+  "cat": {
+    "all": "Semua",
+    "organize": "Atur",
+    "optimize": "Optimasi",
+    "convert": "Konversi",
+    "edit": "Edit",
+    "security": "Keamanan"
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "Gabung PDF",
+      "desc": "Satukan beberapa PDF menjadi satu file dengan urutan yang Anda tentukan.",
+      "action": "Gabungkan",
+      "keywords": "merge satukan combine"
+    },
+    "combine": {
+      "name": "Gabung PDF & Gambar",
+      "desc": "Campur PDF dan foto (JPG, PNG, WebP) lalu jadikan satu PDF rapi.",
+      "action": "Gabungkan",
+      "keywords": "merge foto image jpg png scan satukan"
+    },
+    "split-pdf": {
+      "name": "Pisah PDF",
+      "desc": "Ambil halaman tertentu atau pecah setiap halaman menjadi file sendiri.",
+      "action": "Pisahkan",
+      "keywords": "split potong ekstrak extract"
+    },
+    "rotate-pdf": {
+      "name": "Putar PDF",
+      "desc": "Putar semua halaman sekaligus atau satu per satu.",
+      "action": "Simpan putaran",
+      "keywords": "rotate putar orientasi"
+    },
+    "organize-pdf": {
+      "name": "Atur Halaman",
+      "desc": "Ubah urutan, hapus, duplikat, atau sisipkan halaman kosong.",
+      "action": "Simpan susunan",
+      "keywords": "organize urutkan hapus halaman remove pages reorder"
+    },
+    "compress-pdf": {
+      "name": "Kecilkan PDF",
+      "desc": "Perkecil ukuran file supaya mudah dikirim atau diunggah.",
+      "action": "Kecilkan",
+      "keywords": "compress kompres ukuran size"
+    },
+    "jpg-to-pdf": {
+      "name": "Gambar ke PDF",
+      "desc": "Ubah foto JPG, PNG, atau WebP menjadi PDF dengan ukuran kertas pilihan.",
+      "action": "Buat PDF",
+      "keywords": "jpg png image foto convert"
+    },
+    "pdf-to-jpg": {
+      "name": "PDF ke Gambar",
+      "desc": "Simpan setiap halaman PDF sebagai file JPG.",
+      "action": "Ubah ke JPG",
+      "keywords": "jpg image gambar convert"
+    },
+    "word-to-pdf": {
+      "name": "Word ke PDF",
+      "desc": "Ubah dokumen DOC atau DOCX menjadi PDF.",
+      "action": "Ubah ke PDF",
+      "keywords": "docx doc word convert"
+    },
+    "ppt-to-pdf": {
+      "name": "PowerPoint ke PDF",
+      "desc": "Ubah slide PPT atau PPTX menjadi PDF.",
+      "action": "Ubah ke PDF",
+      "keywords": "pptx powerpoint slide presentasi"
+    },
+    "excel-to-pdf": {
+      "name": "Excel ke PDF",
+      "desc": "Ubah spreadsheet XLS atau XLSX menjadi PDF.",
+      "action": "Ubah ke PDF",
+      "keywords": "xlsx excel spreadsheet tabel"
+    },
+    "pdf-to-word": {
+      "name": "PDF ke Word",
+      "desc": "Ubah PDF menjadi dokumen DOCX yang bisa diedit.",
+      "action": "Ubah ke Word",
+      "keywords": "docx word edit convert"
+    },
+    "pdf-to-excel": {
+      "name": "PDF ke Excel",
+      "desc": "Ambil tabel dari PDF ke spreadsheet XLSX.",
+      "action": "Ubah ke Excel",
+      "keywords": "xlsx excel tabel table"
+    },
+    "pdf-to-ppt": {
+      "name": "PDF ke PowerPoint",
+      "desc": "Jadikan setiap halaman PDF sebuah slide PPTX.",
+      "action": "Ubah ke PowerPoint",
+      "keywords": "pptx powerpoint slide"
+    },
+    "edit-pdf": {
+      "name": "Tambah Teks & Gambar",
+      "desc": "Tulis teks atau tempel gambar di atas halaman PDF.",
+      "action": "Simpan PDF",
+      "keywords": "edit tulis teks text image annotate"
+    },
+    "watermark-pdf": {
+      "name": "Watermark",
+      "desc": "Cap teks di setiap halaman, atur ukuran, warna, dan transparansinya.",
+      "action": "Tambah watermark",
+      "keywords": "watermark cap stempel"
+    },
+    "page-numbers": {
+      "name": "Nomor Halaman",
+      "desc": "Tambahkan nomor halaman dengan posisi dan format pilihan.",
+      "action": "Tambah nomor",
+      "keywords": "page numbers nomor halaman"
+    },
+    "sign-pdf": {
+      "name": "Tanda Tangan",
+      "desc": "Gambar atau ketik tanda tangan lalu tempel di dokumen.",
+      "action": "Simpan PDF",
+      "keywords": "sign tanda tangan ttd signature"
+    },
+    "protect-pdf": {
+      "name": "Kunci PDF",
+      "desc": "Lindungi PDF dengan kata sandi (enkripsi AES-256).",
+      "action": "Kunci PDF",
+      "keywords": "protect password kata sandi encrypt"
+    },
+    "unlock-pdf": {
+      "name": "Buka Kunci PDF",
+      "desc": "Hapus kata sandi dari PDF milik Anda (Anda perlu tahu kata sandinya).",
+      "action": "Buka kunci",
+      "keywords": "unlock password kata sandi decrypt"
+    }
+  },
+  "privacy": {
+    "browser": "Diproses di perangkat Anda",
+    "browserLong": "File Anda tidak pernah dikirim ke mana pun.",
+    "server": "Diproses di server",
+    "serverLong": "File dikirim lewat HTTPS dan langsung dihapus setelah selesai."
+  },
+  "upload": {
+    "drop": "Seret file ke sini",
+    "or": "atau",
+    "choose": "Pilih file",
+    "chooseMore": "Tambah file",
+    "accepts": "Format: {{formats}}",
+    "maxSize": "Maks. {{size}} per file",
+    "dragActive": "Lepaskan untuk menambahkan",
+    "wrongType": "{{name}} tidak didukung oleh alat ini.",
+    "tooBig": "{{name}} terlalu besar (maks. {{size}}).",
+    "empty": "{{name}} kosong (0 byte).",
+    "single": "Alat ini hanya memproses satu file. Kami memakai file pertama."
+  },
+  "work": {
+    "files": "File ({{count}})",
+    "options": "Pengaturan",
+    "remove": "Hapus {{name}}",
+    "moveUp": "Naikkan",
+    "moveDown": "Turunkan",
+    "dragHint": "Seret untuk mengubah urutan, atau pakai tombol panah.",
+    "needMore": "Tambahkan minimal {{count}} file.",
+    "pages": "{{count}} halaman",
+    "locked": "Terkunci kata sandi",
+    "lockedHint": "Buka dulu dengan alat \"Buka Kunci PDF\".",
+    "broken": "File rusak atau bukan PDF yang valid",
+    "loading": "Membaca file…",
+    "startOver": "Mulai dari awal",
+    "processing": "Memproses…",
+    "back": "Kembali ke semua alat",
+    "optionsMobile": "Lihat pengaturan"
+  },
+  "server": {
+    "checking": "Memeriksa server konversi…",
+    "waking": "Server sedang dibangunkan. Ini bisa makan waktu hingga satu menit karena server gratis tidur saat tidak dipakai.",
+    "ready": "Server siap",
+    "down": "Server konversi tidak bisa dihubungi. Coba lagi beberapa saat lagi.",
+    "unconfigured": "Server konversi belum diatur untuk situs ini. Alat yang bekerja di browser tetap bisa dipakai.",
+    "retry": "Coba lagi",
+    "tooBig": "File terlalu besar untuk server (maks. {{size}}).",
+    "failed": "Server gagal memproses file: {{reason}}"
+  },
+  "result": {
+    "title": "Selesai!",
+    "titleMany": "Selesai! {{count}} file siap diunduh.",
+    "download": "Unduh",
+    "downloadZip": "Unduh semua (ZIP)",
+    "sizeChange": "{{before}} → {{after}}",
+    "saved": "hemat {{pct}}%",
+    "noSaving": "File ini sudah cukup kecil. Kami kembalikan file aslinya.",
+    "continue": "Lanjutkan dengan alat lain",
+    "again": "Proses file lain",
+    "previewNote": "Hasil diproses di perangkat Anda."
+  },
+  "error": {
+    "title": "Ada yang salah",
+    "generic": "Terjadi kesalahan saat memproses: {{message}}",
+    "tryAgain": "Coba lagi"
+  },
+  "opt": {
+    "pageSize": "Ukuran kertas",
+    "pageSizeFit": "Sesuai gambar",
+    "orientation": "Orientasi",
+    "auto": "Otomatis",
+    "portrait": "Tegak",
+    "landscape": "Mendatar",
+    "margin": "Margin",
+    "marginNone": "Tanpa",
+    "marginSmall": "Kecil",
+    "marginBig": "Besar",
+    "imagesHeading": "Untuk halaman dari gambar",
+    "splitMode": "Cara memisah",
+    "splitRanges": "Berdasarkan rentang",
+    "splitRangesHint": "Setiap rentang menjadi satu file. Contoh: 1-3, 5, 8-10",
+    "splitEvery": "Setiap halaman jadi file sendiri",
+    "splitExtract": "Ambil halaman tertentu ke satu file",
+    "splitExtractHint": "Contoh: 1, 3, 5-7",
+    "ranges": "Halaman",
+    "rangeInvalid": "Rentang tidak valid. Gunakan angka 1–{{max}}, contoh: 1-3, 5",
+    "rotateAll": "Putar semua",
+    "rotateLeft": "Putar kiri",
+    "rotateRight": "Putar kanan",
+    "rotatePage": "Putar halaman {{n}}",
+    "deletePage": "Hapus halaman {{n}}",
+    "restorePage": "Kembalikan halaman {{n}}",
+    "duplicatePage": "Duplikat halaman {{n}}",
+    "addBlank": "Sisipkan halaman kosong",
+    "page": "Hal. {{n}}",
+    "blank": "Kosong",
+    "pagesKept": "{{kept}} dari {{total}} halaman disimpan",
+    "level": "Tingkat kompresi",
+    "levelLow": "Ringan",
+    "levelLowHint": "Kualitas terbaik, ukuran turun sedikit",
+    "levelMedium": "Disarankan",
+    "levelMediumHint": "Seimbang antara kualitas dan ukuran",
+    "levelHigh": "Maksimal",
+    "levelHighHint": "Ukuran terkecil, gambar lebih buram",
+    "quality": "Kualitas gambar",
+    "qualityNormal": "Normal (150 dpi)",
+    "qualityHigh": "Tinggi (300 dpi)",
+    "text": "Teks",
+    "textPlaceholder": "RAHASIA",
+    "fontSize": "Ukuran huruf",
+    "color": "Warna",
+    "opacity": "Transparansi",
+    "rotation": "Kemiringan",
+    "layout": "Tata letak",
+    "layoutCenter": "Satu di tengah",
+    "layoutTile": "Berulang (mosaik)",
+    "position": "Posisi",
+    "pos-bottom-center": "Bawah tengah",
+    "pos-bottom-right": "Bawah kanan",
+    "pos-bottom-left": "Bawah kiri",
+    "pos-top-center": "Atas tengah",
+    "pos-top-right": "Atas kanan",
+    "pos-top-left": "Atas kiri",
+    "format": "Format",
+    "fmt-n": "1",
+    "fmt-n-of": "1 / 10",
+    "fmt-page-n-of": "Halaman 1 dari 10",
+    "pageWord": "Halaman {{n}} dari {{total}}",
+    "startAt": "Mulai dari nomor",
+    "skipFirst": "Lewati halaman pertama (sampul)",
+    "password": "Kata sandi",
+    "passwordConfirm": "Ulangi kata sandi",
+    "passwordMismatch": "Kata sandi tidak sama.",
+    "passwordShort": "Minimal 4 karakter.",
+    "passwordStrength": "Kekuatan: {{level}}",
+    "strengthWeak": "lemah",
+    "strengthOk": "cukup",
+    "strengthStrong": "kuat",
+    "showPassword": "Tampilkan kata sandi",
+    "unlockHint": "Kosongkan bila PDF hanya dibatasi (bisa dibuka tanpa kata sandi tetapi tidak bisa dicetak atau disalin).",
+    "wrongPassword": "Kata sandi salah. Periksa lagi lalu coba ulang.",
+    "notEncrypted": "PDF ini tidak terkunci. Tidak ada yang perlu dibuka.",
+    "officeNote": "Hasil konversi memakai LibreOffice. Tata letak yang rumit bisa sedikit berbeda.",
+    "pdfToOfficeNote": "PDF hasil scan (foto) tidak punya teks, jadi hasilnya berupa gambar. Tabel dan tata letak rumit mungkin perlu dirapikan.",
+    "rotateAllLeft": "Putar semua ke kiri",
+    "rotateAllRight": "Putar semua ke kanan"
+  },
+  "editor": {
+    "addSignature": "Tambah tanda tangan",
+    "addText": "Tambah teks",
+    "addImage": "Tambah gambar",
+    "hint": "Klik tombol di atas untuk menambahkan, lalu seret ke posisi yang tepat. Tarik sudut kanan bawah untuk mengubah ukuran.",
+    "empty": "Belum ada yang ditempel.",
+    "delete": "Hapus",
+    "duplicateAll": "Salin ke semua halaman",
+    "objects": "{{count}} objek ditempel",
+    "targetPage": "Tempel di halaman",
+    "textValue": "Isi teks",
+    "edit": "Ubah",
+    "zoom": "Perbesar",
+    "object": "Objek di halaman {{n}}. Pakai tombol panah untuk menggeser."
+  },
+  "signature": {
+    "title": "Buat tanda tangan",
+    "draw": "Gambar",
+    "type": "Ketik",
+    "upload": "Unggah",
+    "drawHint": "Gambar tanda tangan dengan mouse atau jari di kotak ini.",
+    "clear": "Hapus coretan",
+    "name": "Nama Anda",
+    "style": "Gaya tulisan",
+    "uploadHint": "Gunakan gambar PNG dengan latar transparan untuk hasil terbaik.",
+    "color": "Warna tinta",
+    "use": "Pakai tanda tangan",
+    "cancel": "Batal"
+  },
+  "about": {
+    "title": "Tentang OlahPDF",
+    "intro": "OlahPDF adalah proyek portofolio: kumpulan alat PDF gratis tanpa akun. Kode sumbernya terbuka.",
+    "whereTitle": "Di mana file Anda diproses?",
+    "whereBody": "Kebanyakan alat bekerja langsung di browser memakai pdf-lib dan pdf.js, jadi file tidak pernah meninggalkan perangkat Anda. Alat yang butuh LibreOffice atau Ghostscript (konversi Office dan kompresi) mengirim file ke server konversi lewat HTTPS. Server memproses file di folder sementara lalu langsung menghapusnya. Tidak ada nama file atau isi yang dicatat.",
+    "tool": "Alat",
+    "where": "Lokasi",
+    "notTitle": "Yang tidak dilakukan",
+    "notBody": "Tidak ada akun, iklan, pelacak, atau penyimpanan file. Alat Buka Kunci hanya bekerja jika Anda tahu kata sandinya; tidak ada fitur menebak kata sandi.",
+    "credits": "Dibangun dengan React, pdf-lib, pdf.js, LibreOffice, Ghostscript, dan pdf2docx."
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "body": "Alamat ini tidak ada. Mungkin salah ketik?",
+    "home": "Ke beranda"
+  },
+  "footer": {
+    "made": "Proyek portofolio open source. Tidak berafiliasi dengan layanan PDF mana pun."
+  }
+}

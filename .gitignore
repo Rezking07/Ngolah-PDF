@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+.env
+.env.*
+
+# screenshot referensi produk asli: hanya untuk perbandingan, jangan dipublikasikan
+screens/
+.pytest_cache/

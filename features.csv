@@ -1,0 +1,57 @@
+feature,area,priority,original,clone,notes
+Beranda: grid kartu semua tool,home,must,yes,yes,S01; ikon + judul + deskripsi singkat
+Filter kategori (Semua / Organize / Optimize / Konversi / Edit / Keamanan),home,must,yes,yes,S01; chip filter
+Pencarian tool di beranda,home,should,no,yes,"cocok di awal kata, ID dan EN"
+Ganti bahasa Indonesia / Inggris,global,must,yes,yes,i18n; simpan pilihan di localStorage
+Mode gelap,global,could,no,yes,tambahan dari kita
+Unggah file lewat drag & drop dan tombol pilih file,upload,must,yes,yes,tipe dicek dari isi file
+Unggah dari Google Drive / Dropbox,upload,skip,yes,skip,butuh OAuth + server; di luar cakupan portofolio
+Pratinjau thumbnail halaman (pdf.js),workspace,must,yes,yes,S03
+Urutkan file dengan drag & drop,workspace,must,yes,yes,juga tombol panah dan keyboard
+Tambah / hapus file di workspace,workspace,must,yes,yes,S03
+Unduh hasil (satu file atau ZIP),result,must,yes,yes,S05
+Hapus file / mulai lagi dari halaman hasil,result,must,yes,yes,S05
+Lanjutkan hasil ke tool lain (chain),result,should,yes,yes,"S05; ""Lanjut ke: Compress / Sign / ..."""
+Merge PDF,organize,must,yes,yes,browser; pdf-lib
+Gabung PDF + gambar (JPG/PNG/WebP) jadi satu PDF,organize,must,no,yes,orientasi EXIF foto HP ikut diterapkan
+Split PDF (per rentang / per halaman / ekstrak halaman),organize,must,yes,yes,browser; pdf-lib
+Rotate PDF (semua atau per halaman),organize,must,yes,yes,browser; pdf-lib
+Organize PDF (urutkan / hapus / duplikat / sisipkan halaman kosong),organize,must,yes,yes,browser; editor grid halaman S06
+Hapus halaman (Remove pages),organize,must,yes,yes,lewat Atur Halaman
+Compress PDF (3 tingkat: rendah / sedang / tinggi),optimize,must,yes,yes,server Ghostscript; kembalikan asli bila tidak lebih kecil
+Compress PDF tanpa server (fallback browser),optimize,could,no,no,render ulang gambar via canvas; kualitas lebih rendah
+Repair PDF,optimize,could,yes,no,server; qpdf / Ghostscript
+OCR PDF,optimize,could,yes,no,server; ocrmypdf + tesseract (ind+eng); berat untuk server gratis
+JPG/PNG ke PDF (orientasi / margin / ukuran kertas),convert,must,yes,yes,browser; pdf-lib
+PDF ke JPG (per halaman atau ekstrak gambar),convert,must,yes,partial,per halaman saja; ekstrak gambar asli belum
+Word ke PDF,convert,must,yes,yes,server LibreOffice
+PowerPoint ke PDF,convert,must,yes,yes,server LibreOffice
+Excel ke PDF,convert,must,yes,yes,server LibreOffice
+PDF ke Word,convert,must,yes,yes,server pdf2docx
+PDF ke Excel,convert,should,yes,yes,tabel; tanpa tabel -> teks per baris
+PDF ke PowerPoint,convert,should,yes,yes,halaman jadi gambar slide
+HTML / URL ke PDF,convert,should,yes,no,server; Chromium headless; batasi domain & ukuran
+PDF ke PDF/A,convert,could,yes,no,server; Ghostscript
+Edit PDF: tambah teks,edit,must,yes,partial,teks ditempel sebagai gambar (tidak bisa diseleksi)
+Edit PDF: tambah gambar & bentuk,edit,should,yes,partial,gambar ya; bentuk belum
+Edit PDF: gambar bebas (freehand),edit,could,yes,no,browser
+Sign PDF: gambar / ketik / unggah tanda tangan lalu taruh,security,must,yes,yes,salin ke semua halaman juga ada
+Minta tanda tangan dari orang lain (email),security,skip,yes,skip,butuh akun + email + server penyimpanan
+Watermark teks atau gambar (posisi / transparansi / rotasi),edit,must,yes,partial,teks saja; tengah atau mosaik
+Nomor halaman,edit,should,yes,yes,browser; pdf-lib
+Crop PDF,edit,could,yes,no,browser; set CropBox
+Protect PDF (kata sandi),security,must,yes,yes,"AES-256 di browser (@cantoo/pdf-lib, bukan qpdf-wasm)"
+Unlock PDF (user memasukkan kata sandi yang ia ketahui),security,must,yes,yes,browser; qpdf-wasm; tidak ada fitur menebak/membobol kata sandi
+Redact PDF,security,could,yes,no,harus benar-benar menghapus teks; bukan sekadar kotak hitam
+Compare PDF,security,could,yes,no,
+"Status server ""sedang dibangunkan"" + retry otomatis",platform,must,no,yes,server gratis bisa tidur; wajib ada UI-nya
+Batas ukuran file + pesan error jelas,platform,must,yes,yes,"200 MB browser, 50 MB server"
+File di server langsung dihapus setelah diproses,platform,must,yes,yes,diuji di tests/test_app.py
+"Label ""Diproses di perangkat Anda"" vs ""Diproses di server""",platform,must,no,yes,transparansi privasi; pembeda
+Bisa dipasang sebagai PWA / offline untuk tool browser,platform,could,no,no,
+Workflows (rangkai beberapa tool tersimpan),workflows,could,yes,no,v2
+PDF Intelligence (AI ringkas / terjemah / chat),ai,skip,yes,skip,butuh API berbayar; v2 bila ada kunci API
+Akun / login / riwayat file,account,skip,yes,skip,keputusan user: tanpa akun
+Paket Premium / pembayaran,billing,skip,yes,skip,proyek portofolio; tanpa monetisasi
+Aplikasi desktop & mobile,platform,skip,yes,skip,web saja
+Merek / logo / warna iLovePDF,brand,skip,yes,skip,milik iLovePDF; pakai identitas sendiri

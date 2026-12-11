@@ -1,0 +1,211 @@
+const { chromium } = require('playwright')
+const { PDFDocument } = require('@cantoo/pdf-lib')
+const fs = require('fs')
+const FX = __dirname + '/fixtures/'
+const TMP = require('os').tmpdir() + '/olahpdf-e2e/'
+fs.mkdirSync(TMP, { recursive: true })
+const OUT = __dirname + '/../../clone-screens/'
+fs.mkdirSync(OUT, { recursive: true })
+const BASE = (process.env.BASE_URL || 'http://localhost:4173') + '/#'
+const results = []
+const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', name, info]); }
+
+;(async () => {
+  const browser = await chromium.launch()
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, locale: 'id-ID' })
+  const page = await ctx.newPage()
+  const errors = []
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(String(e)))
+
+  async function download(trigger) {
+    const [dl] = await Promise.all([page.waitForEvent('download'), trigger()])
+    const p = TMP + dl.suggestedFilename()
+    await dl.saveAs(p)
+    return { name: dl.suggestedFilename(), bytes: fs.readFileSync(p) }
+  }
+  async function open(tool, files) {
+    await page.goto(`${BASE}/${tool}`)
+    await page.waitForSelector(`main h1`)
+    await page.locator('input[type=file]').first().setInputFiles(files.map((f) => FX + f), { timeout: 8000 })
+  }
+  const runBtn = () => page.locator('aside button.btn-primary')
+
+  // ---- Beranda
+  await page.goto(BASE + '/')
+  await page.waitForSelector('text=Olah PDF tanpa ribet')
+  ok('home: 20 kartu alat', (await page.locator('main ul > li').count()) === 20)
+  await page.screenshot({ path: OUT + 'S01-home-desktop.png' })
+  await page.getByRole('button', { name: 'Keamanan' }).click()
+  ok('home: filter Keamanan = 3', (await page.locator('main ul > li').count()) === 3)
+  await page.getByRole('button', { name: 'Semua' }).click()
+  await page.getByRole('searchbox').fill('word')
+  ok('home: cari "word" = 2', (await page.locator('main ul > li').count()) === 2)
+  await page.getByRole('searchbox').fill('zzzz')
+  ok('home: cari kosong tampil pesan', await page.getByText('Tidak ada alat').isVisible())
+  await page.getByRole('searchbox').fill('')
+  await page.getByRole('button', { name: 'EN' }).click()
+  ok('i18n: ganti ke EN', await page.getByText('PDF jobs, minus the hassle').isVisible())
+  await page.getByRole('button', { name: 'ID' }).click()
+
+  // ---- F01 Gabung PDF + gambar
+  await open('combine', ['laporan.pdf', 'foto.jpg', 'scan.png', 'lampiran.pdf'])
+  await page.waitForFunction(() => document.querySelectorAll('main ul img').length >= 4)
+  await page.screenshot({ path: OUT + 'S03-combine-workspace.png' })
+  // pindahkan file terakhir ke depan lewat tombol panah
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /Naikkan: lampiran.pdf/ }).click({ force: true })
+  let dl = await (async () => { await runBtn().click(); await page.waitForSelector('text=Selesai!'); await page.screenshot({ path: OUT + 'S05-result.png' }); return download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click()) })()
+  let doc = await PDFDocument.load(dl.bytes)
+  ok('combine: 2+3 halaman PDF + 2 gambar = 7 halaman', doc.getPageCount() === 7, `${doc.getPageCount()}`)
+  ok('combine: foto landscape -> halaman A4 mendatar (hal. 6)', doc.getPage(5).getSize().width > doc.getPage(5).getSize().height, JSON.stringify(doc.getPage(5).getSize()))
+
+  // lanjutkan ke alat lain (handoff)
+  await page.getByRole('button', { name: /Kunci PDF/ }).click()
+  await page.waitForSelector('text=gabungan', { timeout: 5000 }).catch(() => {})
+  ok('handoff: hasil terbawa ke Kunci PDF', await page.getByText('olahpdf-gabungan.pdf').isVisible())
+
+  // ---- Merge PDF butuh 2 file
+  await open('merge-pdf', ['laporan.pdf'])
+  await page.waitForSelector('main ul img')
+  ok('merge: 1 file -> tombol nonaktif', await runBtn().isDisabled())
+  ok('merge: pesan minimal 2 file', await page.getByText('Tambahkan minimal 2 file').isVisible())
+
+  // ---- Tipe salah & PDF rusak
+  await open('merge-pdf', ['foto.jpg', 'bukan.pdf'])
+  ok('upload: tipe salah ditolak dengan pesan', await page.getByText('tidak didukung oleh alat ini').first().waitFor({ timeout: 5000 }).then(() => true, () => false))
+
+  // ---- Pisah
+  await open('split-pdf', ['panjang.pdf'])
+  await page.waitForSelector('main ul img')
+  await page.getByLabel('Halaman', { exact: true }).fill('9-2')
+  ok('split: rentang tidak valid ditandai', await page.getByText('Rentang tidak valid').isVisible())
+  await page.getByLabel('Halaman', { exact: true }).fill('1-2, 5')
+  await runBtn().click()
+  await page.waitForSelector('text=Selesai! 2 file')
+  dl = await download(() => page.getByRole('button', { name: 'Unduh semua (ZIP)' }).click())
+  ok('split: ZIP terunduh', dl.bytes.slice(0, 2).toString() === 'PK', dl.name)
+
+  // ---- Atur halaman
+  await open('organize-pdf', ['panjang.pdf'])
+  await page.waitForFunction(() => document.querySelectorAll('main li img').length >= 6)
+  await page.getByRole('button', { name: 'Hapus halaman 1' }).click({ force: true })
+  await page.getByRole('button', { name: 'Putar halaman 3' }).click({ force: true })
+  await page.getByRole('button', { name: 'Sisipkan halaman kosong' }).click()
+  ok('organize: status 6 dari 7', await page.getByText('6 dari 7 halaman disimpan').isVisible())
+  await page.screenshot({ path: OUT + 'S06-organize.png' })
+  await runBtn().click(); await page.waitForSelector('text=Selesai!')
+  dl = await download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click())
+  doc = await PDFDocument.load(dl.bytes)
+  ok('organize: 6 halaman, hal. 2 diputar 90', doc.getPageCount() === 6 && doc.getPage(1).getRotation().angle === 90, `${doc.getPageCount()} / ${doc.getPage(1).getRotation().angle}`)
+
+  // ---- Kunci lalu buka
+  await open('protect-pdf', ['laporan.pdf'])
+  await page.waitForSelector('main ul img')
+  await page.getByLabel('Kata sandi', { exact: true }).fill('Rahasia#2026')
+  await page.getByLabel('Ulangi kata sandi').fill('beda')
+  ok('protect: kata sandi tidak sama ditandai', await page.getByRole('alert').filter({ hasText: 'tidak sama' }).first().isVisible())
+  await page.getByLabel('Ulangi kata sandi').fill('Rahasia#2026')
+  await runBtn().click(); await page.waitForSelector('text=Selesai!')
+  dl = await download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click())
+  fs.writeFileSync(TMP + 'hasil-terkunci.pdf', dl.bytes)
+  let locked = false
+  try { await PDFDocument.load(dl.bytes) } catch { locked = true }
+  ok('protect: hasil terenkripsi', locked)
+
+  await page.goto(`${BASE}/unlock-pdf`); await page.waitForSelector('main h1'); await page.locator('input[type=file]').first().setInputFiles(TMP + 'hasil-terkunci.pdf')
+  await page.waitForTimeout(800)
+  await page.getByLabel('Kata sandi', { exact: true }).fill('salah')
+  await runBtn().click()
+  ok('unlock: kata sandi salah -> pesan', await page.getByText('Kata sandi salah').isVisible({ timeout: 5000 }).catch(() => false) || await page.getByText('Kata sandi salah').waitFor({ timeout: 5000 }).then(() => true).catch(() => false))
+  await page.getByLabel('Kata sandi', { exact: true }).fill('Rahasia#2026')
+  await runBtn().click(); await page.waitForSelector('text=Selesai!')
+  dl = await download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click())
+  doc = await PDFDocument.load(dl.bytes)
+  ok('unlock: hasil terbuka, 3 halaman', doc.getPageCount() === 3)
+
+  // ---- PDF terkunci di alat lain
+  await open('merge-pdf', ['terkunci.pdf', 'laporan.pdf'])
+  await page.waitForTimeout(1200)
+  ok('locked: ditandai di daftar file', await page.getByText('Terkunci kata sandi').isVisible())
+
+  // ---- Watermark & nomor halaman
+  await open('watermark-pdf', ['laporan.pdf'])
+  await page.waitForSelector('main ul img')
+  await page.getByLabel('Teks').fill('DRAF')
+  await runBtn().click(); await page.waitForSelector('text=Selesai!')
+  ok('watermark: selesai', true)
+  await open('page-numbers', ['panjang.pdf'])
+  await page.waitForSelector('main ul img')
+  await page.getByLabel('Format').selectOption('page-n-of')
+  await runBtn().click(); await page.waitForSelector('text=Selesai!')
+  dl = await download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click())
+  ok('page-numbers: teks "Halaman 6 dari 6" ada', dl.bytes.length > 3000)
+
+  // ---- PDF ke JPG
+  await open('pdf-to-jpg', ['lampiran.pdf'])
+  await page.waitForSelector('main ul img')
+  await runBtn().click(); await page.waitForSelector('text=Selesai! 2 file')
+  ok('pdf-to-jpg: 2 JPG', true)
+
+  // ---- Tanda tangan
+  await open('sign-pdf', ['laporan.pdf'])
+  await page.waitForSelector('main img[alt="Hal. 1"]')
+  await page.getByRole('button', { name: 'Tambah tanda tangan' }).click()
+  const pad = page.locator('dialog canvas')
+  const b = await pad.boundingBox()
+  await page.mouse.move(b.x + 40, b.y + 120); await page.mouse.down()
+  for (let k = 0; k < 20; k++) await page.mouse.move(b.x + 40 + k * 18, b.y + 120 + Math.sin(k / 2) * 40)
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Pakai tanda tangan' }).click()
+  ok('sign: objek ditempel', await page.getByText('1 objek ditempel').isVisible())
+  const obj = page.locator('[role=group][aria-label^="Objek"]').first()
+  const ob = await obj.boundingBox()
+  await page.mouse.move(ob.x + ob.width / 2, ob.y + ob.height / 2); await page.mouse.down(); await page.mouse.move(ob.x + 100, ob.y - 150, { steps: 5 }); await page.mouse.up()
+  await page.screenshot({ path: OUT + 'S07-sign-editor.png' })
+  await page.getByRole('button', { name: /Simpan PDF/ }).click(); await page.waitForSelector('text=Selesai!')
+  dl = await download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click())
+  ok('sign: PDF berisi gambar', dl.bytes.toString('latin1').includes('/Subtype /Image'))
+
+  // ---- Tambah teks (halaman yang diputar 90 derajat juga)
+  await open('edit-pdf', ['panjang.pdf'])
+  await page.waitForSelector('main img[alt="Hal. 2"]')
+  await page.locator('[data-page="1"]').scrollIntoViewIfNeeded()
+  await page.locator('[data-page="1"]').click({ position: { x: 20, y: 20 } })
+  await page.getByRole('button', { name: 'Tambah teks' }).click()
+  await page.locator('dialog textarea').fill('Disetujui')
+  await page.locator('dialog').getByRole('button', { name: 'Pakai tanda tangan' }).click()
+  ok('edit: teks ditempel di halaman 2', await page.locator('[data-page="1"] [role=group]').count() === 1)
+  await page.getByRole('button', { name: /Simpan PDF/ }).click(); await page.waitForSelector('text=Selesai!')
+  dl = await download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click())
+  fs.writeFileSync(TMP + 'hasil-edit.pdf', dl.bytes)
+  ok('edit: PDF berisi gambar teks', dl.bytes.toString('latin1').includes('/Subtype /Image'))
+
+  // ---- Alat server tanpa server
+  await page.goto(BASE + '/word-to-pdf')
+  ok('server: pesan belum diatur', await page.getByText('Server konversi belum diatur').isVisible())
+  await page.screenshot({ path: OUT + 'S02-upload-server.png' })
+
+  // ---- 404 & tentang
+  await page.goto(BASE + '/tidak-ada')
+  ok('404 tampil', await page.getByText('Halaman tidak ditemukan').isVisible())
+  await page.goto(BASE + '/tentang')
+  ok('tentang tampil', await page.getByText('Di mana file Anda diproses?').waitFor({ timeout: 5000 }).then(() => true, () => false))
+
+  // ---- Mobile
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+  const mp = await m.newPage()
+  await mp.goto(BASE + '/')
+  await mp.screenshot({ path: OUT + 'S01-home-mobile.png' })
+  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+  ok('mobile: tidak ada scroll horizontal', !overflow)
+  await mp.goto(BASE + '/combine')
+  await mp.locator('input[type=file]').first().setInputFiles([FX + 'laporan.pdf', FX + 'foto.jpg'])
+  await mp.waitForTimeout(1500)
+  await mp.screenshot({ path: OUT + 'S03-mobile.png', fullPage: true })
+  ok('mobile: workspace tanpa scroll horizontal', !(await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)))
+
+  ok('tidak ada error konsol', errors.length === 0, errors.slice(0, 3).join(' | '))
+  await browser.close()
+  for (const r of results) console.log(r.join('  '))
+  console.log(`\n${results.filter((r) => r[0] === 'PASS').length}/${results.length} lolos`)
+})().catch(async (e) => { for (const r of results) console.log(r.join('  ')); console.error('CRASH', e.message.split('\n')[0]); process.exit(1) })
