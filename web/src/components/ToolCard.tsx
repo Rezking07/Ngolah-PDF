@@ -10,6 +10,7 @@ export const CAT_STYLE: Record<Category, string> = {
   convert: 'bg-cat-convert/10 text-cat-convert',
   edit: 'bg-cat-edit/10 text-cat-edit',
   security: 'bg-cat-security/10 text-cat-security',
+  media: 'bg-cat-media/10 text-cat-media',
 }
 
 export function ToolIcon({ icon, category, size = 'md' }: { icon: IconName; category: Category; size?: 'sm' | 'md' | 'lg' }) {

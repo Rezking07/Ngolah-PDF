@@ -23,7 +23,8 @@
     "optimize": "Optimize",
     "convert": "Convert",
     "edit": "Edit",
-    "security": "Security"
+    "security": "Security",
+    "media": "Video & Audio"
   },
   "tools": {
     "merge-pdf": {
@@ -145,6 +146,18 @@
       "desc": "Remove the password from your own PDF (you need to know it).",
       "action": "Unlock",
       "keywords": "password decrypt remove"
+    },
+    "compress-video": {
+      "name": "Compress Video",
+      "desc": "Shrink MP4, MOV or WebM videos so they are easy to send.",
+      "action": "Compress video",
+      "keywords": "mp4 video compress shrink mov webm size"
+    },
+    "video-to-mp3": {
+      "name": "MP4 to MP3",
+      "desc": "Pull the sound out of a video and save it as an MP3 file.",
+      "action": "Convert to MP3",
+      "keywords": "mp4 mp3 audio sound music song convert video"
     }
   },
   "privacy": {
@@ -290,7 +303,16 @@
     "officeNote": "Converted with LibreOffice. Complex layouts may look slightly different.",
     "pdfToOfficeNote": "Scanned PDFs (photos) have no text, so the result will be images. Tables and complex layouts may need tidying.",
     "rotateAllLeft": "Rotate all left",
-    "rotateAllRight": "Rotate all right"
+    "rotateAllRight": "Rotate all right",
+    "compressBrowserNote": "Images inside the PDF are compressed right on your device. Text stays selectable. Text-only PDFs usually do not shrink much.",
+    "videoNote": "The video is processed on your device with the browser's built-in encoder. Long videos can take a few minutes; keep this tab open. Fastest in Chrome or Edge.",
+    "videoLowHint": "Up to 1080p, best quality",
+    "videoMediumHint": "Up to 720p, balanced",
+    "videoHighHint": "Up to 480p, smallest file",
+    "audioQuality": "Audio quality",
+    "mp3SmallHint": "Small file, fine for speech",
+    "mp3NormalHint": "Balanced, good for music",
+    "mp3BestHint": "Highest quality"
   },
   "editor": {
     "addSignature": "Add signature",
@@ -325,12 +347,12 @@
     "title": "About OlahPDF",
     "intro": "OlahPDF is a portfolio project: a set of free PDF tools with no account. The source code is open.",
     "whereTitle": "Where are your files processed?",
-    "whereBody": "Most tools run right in your browser with pdf-lib and pdf.js, so the file never leaves your device. Tools that need LibreOffice or Ghostscript (Office conversion and compression) send the file to the conversion server over HTTPS. The server works in a temporary folder and deletes it straight away. File names and contents are never logged.",
+    "whereBody": "Most tools run right in your browser with pdf-lib, pdf.js and Mediabunny, so the file never leaves your device. Tools that need LibreOffice or Ghostscript (Office conversion, and Compress PDF when the server is on) send the file to the conversion server over HTTPS. The server works in a temporary folder and deletes it straight away. File names and contents are never logged.",
     "tool": "Tool",
     "where": "Where",
     "notTitle": "What it does not do",
     "notBody": "No accounts, ads, trackers or file storage. Unlock only works if you know the password; there is no password guessing.",
-    "credits": "Built with React, pdf-lib, pdf.js, LibreOffice, Ghostscript and pdf2docx."
+    "credits": "Built with React, pdf-lib, pdf.js, Mediabunny, LibreOffice, Ghostscript and pdf2docx."
   },
   "notFound": {
     "title": "Page not found",
@@ -339,5 +361,11 @@
   },
   "footer": {
     "made": "Open-source portfolio project. Not affiliated with any PDF service."
+  },
+  "media": {
+    "noVideo": "This file has no video in it.",
+    "noAudio": "This video has no sound, so there is nothing to convert to MP3.",
+    "noEncoder": "This browser cannot process video yet. Try the latest Chrome or Edge.",
+    "format": "This video format cannot be read. Try another MP4 file."
   }
 }

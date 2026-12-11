@@ -33,3 +33,10 @@ Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Se
 - End-to-end alat browser (mode tanpa server): 35/35
 - End-to-end alat server (mode dengan server): 8/8
 - Test server: 12/12
+
+## 2026-12-11 · Kecilkan PDF di browser, Kecilkan Video, MP4 ke MP3
+
+- **Kecilkan PDF tanpa server** (`web/src/lib/pdf/compress.ts`): image XObject RGB/abu-abu 8-bit (JPEG atau Flate tanpa predictor) di-encode ulang jadi JPEG lewat `OffscreenCanvas`, diperkecil ke sisi terpanjang 2400/1600/1100 px. Gambar hanya diganti bila hasilnya ≥10% lebih kecil; CMYK, Indexed, mask, dan `/Decode` dilewati. Soft mask dipertahankan. Bila server aktif, alat ini tetap memakai Ghostscript.
+- **Kategori baru Video & Audio** (`web/src/lib/media/convert.ts`, Mediabunny 1.66, MPL-2.0): Kecilkan Video (MP4, sisi pendek maks. 1080/720/480, bitrate dari piksel/detik) dan MP4 ke MP3 (128/192/320 kbps, encoder MP3 WASM dimuat malas). Batas 2 GB per file. Kode media hanya dimuat saat alat dipakai; beranda tetap ~151 KB gzip.
+- Hasil e2e (`npm run e2e:media`, 21/21): PDF 3 halaman berfoto 1,37 MB → 112 KB dengan teks tetap terbaca; video 1080p 6 dtk 9,2 MB → 1,6 MB (720p); video potret ber-metadata rotasi tetap potret; MP3 320 kbps durasi pas; WebM bisa; video bisu memberi pesan jelas. `npm run e2e` 35/35, unit test 14/14.
+- Catatan: Chromium di Linux tidak punya encoder AAC di WebCodecs, jadi suara memakai Opus di dalam MP4. Chrome/Edge di Windows/macOS memakai AAC.

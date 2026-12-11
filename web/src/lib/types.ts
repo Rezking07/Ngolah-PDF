@@ -1,5 +1,5 @@
-export type FileKind = 'pdf' | 'image' | 'word' | 'excel' | 'ppt'
-export type Category = 'organize' | 'optimize' | 'convert' | 'edit' | 'security'
+export type FileKind = 'pdf' | 'image' | 'word' | 'excel' | 'ppt' | 'video'
+export type Category = 'organize' | 'optimize' | 'convert' | 'edit' | 'security' | 'media'
 
 export interface FileItem {
   id: string
@@ -10,6 +10,8 @@ export interface FileItem {
   /** diisi setelah dibaca: jumlah halaman PDF */
   pageCount?: number
   encrypted?: boolean
+  /** durasi video (detik) */
+  duration?: number
   broken?: boolean
   /** dataURL thumbnail halaman pertama atau gambar */
   thumb?: string

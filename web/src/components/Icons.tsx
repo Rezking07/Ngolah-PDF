@@ -42,6 +42,9 @@ const paths = {
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   pen: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
   arrowRight: 'M5 12h14M13 6l6 6-6 6',
+  video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3',
+  videoSmall: 'M3 6h13v12H3zM16 10l5-3v10l-5-3M7 10l2.5 2L7 14M12 10l-2.5 2 2.5 2',
+  audio: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   settings: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
 } as const
 

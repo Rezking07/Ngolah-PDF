@@ -1,13 +1,13 @@
 import type { TFunction } from 'i18next'
 import type { ComponentType } from 'react'
 import type { IconName } from '../components/Icons'
-import { SERVER_URL } from '../config'
+import { GB, SERVER_URL } from '../config'
 import { baseName, pdfBlob, readBytes } from '../lib/files'
 import type { ImagePageOptions, WatermarkOptions } from '../lib/pdf/ops'
 import { postFile } from '../lib/server'
 import type { Category, FileItem, FileKind, OutputFile, PageState, Placement, RunResult } from '../lib/types'
 import {
-  CompressOptionsPanel, ImageOptionsPanel, type OptionsProps, PageNumberOptionsPanel, type PageNumberOpts,
+  CompressOptionsPanel, ImageOptionsPanel, Mp3OptionsPanel, VideoCompressOptionsPanel, type OptionsProps, PageNumberOptionsPanel, type PageNumberOpts,
   PdfToJpgOptionsPanel, ProtectOptionsPanel, SplitOptionsPanel, type SplitOpts, UnlockOptionsPanel,
   WatermarkOptionsPanel,
 } from './options'
@@ -29,6 +29,8 @@ export interface ToolDef<O = unknown> {
   multiple: boolean
   minFiles: number
   runsOn: 'browser' | 'server'
+  /** batas ukuran per file (byte); bawaan mengikuti runsOn */
+  maxSize?: number
   workspace: 'files' | 'pages' | 'editor'
   /** untuk workspace 'pages': fitur yang diaktifkan */
   pageFeatures?: { reorder: boolean; delete: boolean; duplicate: boolean; blank: boolean }
@@ -44,6 +46,17 @@ export interface ToolDef<O = unknown> {
 // Library PDF (pdf-lib, pdf.js) dimuat hanya saat alat dijalankan, supaya beranda ringan.
 const ops = () => import('../lib/pdf/ops')
 const render = () => import('../lib/pdf/render')
+const media = () => import('../lib/media/convert')
+const HAS_SERVER = SERVER_URL !== ''
+
+/** Ubah galat Mediabunny menjadi kunci i18n yang bisa dibaca pengguna. */
+function mediaError(e: unknown): never {
+  if (e instanceof Error && e.name === 'MediaUnsupportedError') {
+    const key = { 'no-video': 'noVideo', 'no-audio': 'noAudio', 'no-encoder': 'noEncoder', format: 'format' }[(e as Error & { reason: string }).reason]
+    throw new Error(`media.${key ?? 'format'}`)
+  }
+  throw e
+}
 const DEFAULT_IMAGE_OPTS: ImagePageOptions = { pageSize: 'A4', orientation: 'auto', margin: 20 }
 
 const sumSize = (files: FileItem[]) => files.reduce((a, f) => a + f.size, 0)
@@ -141,18 +154,35 @@ export const TOOLS: ToolDef<any>[] = [
 
   /* ===== Optimasi ===== */
   {
+    // Dengan server: Ghostscript (hasil terbaik). Tanpa server: gambar di dalam PDF dikompres di browser.
     id: 'compress-pdf', category: 'optimize', icon: 'compress', accepts: ['pdf'], multiple: true, minFiles: 1,
-    runsOn: 'server', workspace: 'files', defaults: { level: 'medium' }, Options: CompressOptionsPanel,
+    runsOn: HAS_SERVER ? 'server' : 'browser', workspace: 'files', defaults: { level: 'medium' }, Options: CompressOptionsPanel,
+    note: HAS_SERVER ? undefined : 'opt.compressBrowserNote',
     async run({ files, options, onProgress }) {
       const out: OutputFile[] = []
       let after = 0
       let noSaving = false
+      const browser = HAS_SERVER ? null : await import('../lib/pdf/compress')
       for (let i = 0; i < files.length; i++) {
         const f = files[i]
-        const res = await postFile('/compress', f.file, { level: options.level }, `${baseName(f.name)}_kecil.pdf`)
-        noSaving ||= res.headers.get('X-Compressed') === 'false'
-        out.push({ name: `${baseName(f.name)}_kecil.pdf`, blob: res.blob })
-        after += res.blob.size
+        const name = `${baseName(f.name)}_kecil.pdf`
+        let blob: Blob
+        if (browser) {
+          const { bytes } = await browser.compressPdfImages(await readBytes(f), options.level, browser.canvasEncoder,
+            (d, n) => onProgress((i + d / Math.max(n, 1)) / files.length))
+          // Hasil tidak lebih kecil: kembalikan file asli.
+          if (bytes.length < f.size) blob = pdfBlob(bytes)
+          else {
+            blob = f.file
+            noSaving = true
+          }
+        } else {
+          const res = await postFile('/compress', f.file, { level: options.level }, name)
+          noSaving ||= res.headers.get('X-Compressed') === 'false'
+          blob = res.blob
+        }
+        out.push({ name, blob })
+        after += blob.size
         onProgress((i + 1) / files.length)
       }
       return { files: out, sizeBefore: sumSize(files), sizeAfter: after, note: noSaving ? 'result.noSaving' : undefined }
@@ -196,6 +226,44 @@ export const TOOLS: ToolDef<any>[] = [
   serverTool('pdf-to-word', 'word', 'convert', ['pdf'], '/convert/pdf-to-word', 'docx', 'opt.pdfToOfficeNote'),
   serverTool('pdf-to-excel', 'excel', 'convert', ['pdf'], '/convert/pdf-to-excel', 'xlsx', 'opt.pdfToOfficeNote'),
   serverTool('pdf-to-ppt', 'ppt', 'convert', ['pdf'], '/convert/pdf-to-ppt', 'pptx', 'opt.pdfToOfficeNote'),
+
+  /* ===== Video & Audio ===== */
+  {
+    id: 'compress-video', category: 'media', icon: 'videoSmall', accepts: ['video'], multiple: true, minFiles: 1,
+    runsOn: 'browser', workspace: 'files', maxSize: 2 * GB, defaults: { level: 'medium' },
+    Options: VideoCompressOptionsPanel, note: 'opt.videoNote',
+    async run({ files, options, onProgress }) {
+      const { compressVideo } = await media()
+      const out: OutputFile[] = []
+      let after = 0
+      let noSaving = false
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i]
+        let blob = await compressVideo(f.file, options.level, (p) => onProgress((i + p) / files.length)).catch(mediaError)
+        if (blob.size >= f.size) {
+          blob = f.file
+          noSaving = true
+        }
+        out.push({ name: `${baseName(f.name)}_kecil.mp4`, blob })
+        after += blob.size
+      }
+      return { files: out, sizeBefore: sumSize(files), sizeAfter: after, note: noSaving ? 'result.noSaving' : undefined }
+    },
+  } satisfies ToolDef<{ level: 'low' | 'medium' | 'high' }>,
+  {
+    id: 'video-to-mp3', category: 'media', icon: 'audio', accepts: ['video'], multiple: true, minFiles: 1,
+    runsOn: 'browser', workspace: 'files', maxSize: 2 * GB, defaults: { bitrate: 192_000 }, Options: Mp3OptionsPanel,
+    async run({ files, options, onProgress }) {
+      const { extractMp3 } = await media()
+      const out: OutputFile[] = []
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i]
+        const blob = await extractMp3(f.file, options.bitrate, (p) => onProgress((i + p) / files.length)).catch(mediaError)
+        out.push({ name: `${baseName(f.name)}.mp3`, blob })
+      }
+      return { files: out }
+    },
+  } satisfies ToolDef<{ bitrate: number }>,
 
   /* ===== Edit ===== */
   {
@@ -311,5 +379,5 @@ export const getTool = (id: string | undefined) => TOOLS.find((t) => t.id === id
 export const SERVER_ENABLED = SERVER_URL !== ''
 export const VISIBLE_TOOLS = TOOLS.filter((t) => t.runsOn === 'browser' || SERVER_ENABLED)
 
-const ALL_CATEGORIES: Category[] = ['organize', 'optimize', 'convert', 'edit', 'security']
+const ALL_CATEGORIES: Category[] = ['organize', 'optimize', 'convert', 'media', 'edit', 'security']
 export const CATEGORIES = ALL_CATEGORIES.filter((c) => VISIBLE_TOOLS.some((t) => t.category === c))

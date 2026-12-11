@@ -19,7 +19,9 @@ Rotate PDF (semua atau per halaman),organize,must,yes,yes,browser; pdf-lib
 Organize PDF (urutkan / hapus / duplikat / sisipkan halaman kosong),organize,must,yes,yes,browser; editor grid halaman S06
 Hapus halaman (Remove pages),organize,must,yes,yes,lewat Atur Halaman
 Compress PDF (3 tingkat: rendah / sedang / tinggi),optimize,must,yes,yes,server Ghostscript; kembalikan asli bila tidak lebih kecil
-Compress PDF tanpa server (fallback browser),optimize,could,no,no,render ulang gambar via canvas; kualitas lebih rendah
+Compress PDF tanpa server (fallback browser),optimize,could,no,yes,encode ulang gambar di PDF jadi JPEG via canvas; teks tetap utuh
+Kecilkan video MP4/MOV/WebM (3 tingkat),media,should,no,yes,Mediabunny + WebCodecs; maks 1080p/720p/480p; rotasi potret dipertahankan
+MP4 ke MP3 (128/192/320 kbps),media,should,no,yes,Mediabunny + encoder MP3 WASM; pesan jelas untuk video tanpa suara
 Repair PDF,optimize,could,yes,no,server; qpdf / Ghostscript
 OCR PDF,optimize,could,yes,no,server; ocrmypdf + tesseract (ind+eng); berat untuk server gratis
 JPG/PNG ke PDF (orientasi / margin / ukuran kertas),convert,must,yes,yes,browser; pdf-lib

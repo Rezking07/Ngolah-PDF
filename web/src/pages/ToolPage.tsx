@@ -45,7 +45,7 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
     filesRef.current = files
   }, [files])
   const server = useServerStatus(tool.runsOn === 'server')
-  const maxSize = tool.runsOn === 'server' ? MAX_SERVER_FILE : MAX_BROWSER_FILE
+  const maxSize = tool.maxSize ?? (tool.runsOn === 'server' ? MAX_SERVER_FILE : MAX_BROWSER_FILE)
   const name = t(`tools.${tool.id}.name`)
 
   useEffect(() => {

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "node e2e/browser-tools.cjs",
-    "e2e:server": "node e2e/server-tools.cjs"
+    "e2e:server": "node e2e/server-tools.cjs",
+    "e2e:media": "node e2e/media-tools.cjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
@@ -20,9 +21,11 @@
     "@fontsource/caveat": "^5.3.1",
     "@fontsource/dancing-script": "^5.3.1",
     "@fontsource/homemade-apple": "^5.3.1",
+    "@mediabunny/mp3-encoder": "^1.66.7",
     "i18next": "^27.2.12",
     "i18next-browser-languagedetector": "^8.3.1",
     "jszip": "^3.10.2",
+    "mediabunny": "^1.66.7",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

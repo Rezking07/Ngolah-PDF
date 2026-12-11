@@ -154,6 +154,32 @@ export function CompressOptionsPanel({ value, onChange }: OptionsProps<{ level: 
   )
 }
 
+/* ---------- video ---------- */
+
+export function VideoCompressOptionsPanel({ value, onChange }: OptionsProps<{ level: 'low' | 'medium' | 'high' }>) {
+  const { t } = useTranslation()
+  return (
+    <Segmented label={t('opt.level')} value={value.level} onChange={(level) => onChange({ level })}
+      options={[
+        { value: 'low', label: t('opt.levelLow'), hint: t('opt.videoLowHint') },
+        { value: 'medium', label: t('opt.levelMedium'), hint: t('opt.videoMediumHint') },
+        { value: 'high', label: t('opt.levelHigh'), hint: t('opt.videoHighHint') },
+      ]} />
+  )
+}
+
+export function Mp3OptionsPanel({ value, onChange }: OptionsProps<{ bitrate: number }>) {
+  const { t } = useTranslation()
+  return (
+    <Segmented label={t('opt.audioQuality')} value={value.bitrate} onChange={(bitrate) => onChange({ bitrate })}
+      options={[
+        { value: 128_000, label: '128 kbps', hint: t('opt.mp3SmallHint') },
+        { value: 192_000, label: '192 kbps', hint: t('opt.mp3NormalHint') },
+        { value: 320_000, label: '320 kbps', hint: t('opt.mp3BestHint') },
+      ]} />
+  )
+}
+
 /* ---------- PDF ke JPG ---------- */
 
 export function PdfToJpgOptionsPanel({ value, onChange }: OptionsProps<{ dpi: number }>) {

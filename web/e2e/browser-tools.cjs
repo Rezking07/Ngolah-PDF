@@ -34,10 +34,10 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
   // ---- Beranda
   await page.goto(BASE + '/')
   await page.waitForSelector('text=Olah PDF tanpa ribet')
-  // mode tanpa server: 6 alat server disembunyikan
+  // mode tanpa server: 6 alat konversi Office disembunyikan
   const cards = await page.locator('main ul > li').count()
-  ok('home: 13 kartu alat (mode tanpa server)', cards === 13, `${cards}`)
-  ok('home: kategori Optimasi tersembunyi', (await page.getByRole('button', { name: 'Optimasi' }).count()) === 0)
+  ok('home: 16 kartu alat (mode tanpa server)', cards === 16, `${cards}`)
+  ok('home: kategori Optimasi tampil (kompres PDF di browser)', (await page.getByRole('button', { name: 'Optimasi' }).count()) === 1)
   await page.screenshot({ path: OUT + 'S01-home-desktop.png' })
   await page.getByRole('button', { name: 'Keamanan' }).click()
   ok('home: filter Keamanan = 3', (await page.locator('main ul > li').count()) === 3)
@@ -49,9 +49,9 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
   await page.getByRole('searchbox').fill('zzzz')
   ok('home: cari kosong tampil pesan', await page.getByText('Tidak ada alat').isVisible())
   await page.getByRole('searchbox').fill('')
-  await page.getByRole('button', { name: 'EN' }).click()
+  await page.getByRole('button', { name: /^en$/i }).click()
   ok('i18n: ganti ke EN', await page.getByText('PDF jobs, minus the hassle').isVisible())
-  await page.getByRole('button', { name: 'ID' }).click()
+  await page.getByRole('button', { name: /^id$/i }).click()
 
   // ---- F01 Gabung PDF + gambar
   await open('combine', ['laporan.pdf', 'foto.jpg', 'scan.png', 'lampiran.pdf'])

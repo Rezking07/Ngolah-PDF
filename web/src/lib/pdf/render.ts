@@ -68,6 +68,11 @@ export async function inspectFile(item: FileItem): Promise<Partial<FileItem>> {
       return { broken: true }
     }
   }
+  if (item.kind === 'video') {
+    const { probeDuration } = await import('../media/convert')
+    const duration = await probeDuration(item.file)
+    return duration ? { duration } : { broken: true }
+  }
   if (item.kind !== 'pdf') return {}
   try {
     const doc = await openPdf(new Uint8Array(await item.file.arrayBuffer()))

@@ -2,11 +2,11 @@ import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSe
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useTranslation } from 'react-i18next'
-import { formatSize } from '../lib/files'
+import { formatDuration, formatSize } from '../lib/files'
 import type { FileItem } from '../lib/types'
 import { Icon, type IconName } from './Icons'
 
-const KIND_ICON: Record<FileItem['kind'], IconName> = { pdf: 'file', image: 'image', word: 'word', excel: 'excel', ppt: 'ppt' }
+const KIND_ICON: Record<FileItem['kind'], IconName> = { pdf: 'file', image: 'image', word: 'word', excel: 'excel', ppt: 'ppt', video: 'video' }
 
 function FileCard({ item, index, count, sortable, onRemove, onMove }: {
   item: FileItem; index: number; count: number; sortable: boolean
@@ -35,7 +35,7 @@ function FileCard({ item, index, count, sortable, onRemove, onMove }: {
         ) : item.kind === 'pdf' || item.kind === 'image' ? (
           <span className="h-6 w-6 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" role="status" aria-label={t('work.loading')} />
         ) : (
-          <Icon name={KIND_ICON[item.kind]} size={44} className="text-cat-convert" />
+          <Icon name={KIND_ICON[item.kind]} size={44} className={item.kind === 'video' ? 'text-cat-media' : 'text-cat-convert'} />
         )}
         {sortable && count > 1 && (
           <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-[11px] font-bold text-surface">{index + 1}</span>
@@ -45,6 +45,7 @@ function FileCard({ item, index, count, sortable, onRemove, onMove }: {
       <p className="text-xs text-ink-subtle">
         {formatSize(item.size)}
         {item.pageCount && item.kind === 'pdf' ? ` · ${t('work.pages', { count: item.pageCount })}` : ''}
+        {item.duration ? ` · ${formatDuration(item.duration)}` : ''}
       </p>
       {problem && (
         <p className="mt-1 text-xs font-medium text-danger">

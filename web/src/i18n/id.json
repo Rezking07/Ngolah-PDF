@@ -23,7 +23,8 @@
     "optimize": "Optimasi",
     "convert": "Konversi",
     "edit": "Edit",
-    "security": "Keamanan"
+    "security": "Keamanan",
+    "media": "Video & Audio"
   },
   "tools": {
     "merge-pdf": {
@@ -145,6 +146,18 @@
       "desc": "Hapus kata sandi dari PDF milik Anda (Anda perlu tahu kata sandinya).",
       "action": "Buka kunci",
       "keywords": "unlock password kata sandi decrypt"
+    },
+    "compress-video": {
+      "name": "Kecilkan Video",
+      "desc": "Perkecil ukuran video MP4, MOV, atau WebM supaya mudah dikirim.",
+      "action": "Kecilkan video",
+      "keywords": "mp4 video kompres compress mov webm ukuran"
+    },
+    "video-to-mp3": {
+      "name": "MP4 ke MP3",
+      "desc": "Ambil suara dari video lalu simpan sebagai file MP3.",
+      "action": "Ubah ke MP3",
+      "keywords": "mp4 mp3 audio suara musik lagu convert konversi video"
     }
   },
   "privacy": {
@@ -290,7 +303,16 @@
     "officeNote": "Hasil konversi memakai LibreOffice. Tata letak yang rumit bisa sedikit berbeda.",
     "pdfToOfficeNote": "PDF hasil scan (foto) tidak punya teks, jadi hasilnya berupa gambar. Tabel dan tata letak rumit mungkin perlu dirapikan.",
     "rotateAllLeft": "Putar semua ke kiri",
-    "rotateAllRight": "Putar semua ke kanan"
+    "rotateAllRight": "Putar semua ke kanan",
+    "compressBrowserNote": "Gambar di dalam PDF dikompres langsung di perangkat Anda. Teks tetap bisa dipilih. PDF yang isinya hanya teks biasanya tidak banyak berkurang.",
+    "videoNote": "Video diproses di perangkat Anda dengan encoder bawaan browser. Video panjang bisa memakan waktu beberapa menit; jangan tutup tab ini. Paling cepat di Chrome atau Edge.",
+    "videoLowHint": "Maks. 1080p, kualitas terbaik",
+    "videoMediumHint": "Maks. 720p, seimbang",
+    "videoHighHint": "Maks. 480p, ukuran terkecil",
+    "audioQuality": "Kualitas audio",
+    "mp3SmallHint": "File kecil, cukup untuk suara",
+    "mp3NormalHint": "Seimbang, cocok untuk musik",
+    "mp3BestHint": "Kualitas tertinggi"
   },
   "editor": {
     "addSignature": "Tambah tanda tangan",
@@ -325,12 +347,12 @@
     "title": "Tentang OlahPDF",
     "intro": "OlahPDF adalah proyek portofolio: kumpulan alat PDF gratis tanpa akun. Kode sumbernya terbuka.",
     "whereTitle": "Di mana file Anda diproses?",
-    "whereBody": "Kebanyakan alat bekerja langsung di browser memakai pdf-lib dan pdf.js, jadi file tidak pernah meninggalkan perangkat Anda. Alat yang butuh LibreOffice atau Ghostscript (konversi Office dan kompresi) mengirim file ke server konversi lewat HTTPS. Server memproses file di folder sementara lalu langsung menghapusnya. Tidak ada nama file atau isi yang dicatat.",
+    "whereBody": "Kebanyakan alat bekerja langsung di browser memakai pdf-lib, pdf.js, dan Mediabunny, jadi file tidak pernah meninggalkan perangkat Anda. Alat yang butuh LibreOffice atau Ghostscript (konversi Office, dan Kecilkan PDF bila server aktif) mengirim file ke server konversi lewat HTTPS. Server memproses file di folder sementara lalu langsung menghapusnya. Tidak ada nama file atau isi yang dicatat.",
     "tool": "Alat",
     "where": "Lokasi",
     "notTitle": "Yang tidak dilakukan",
     "notBody": "Tidak ada akun, iklan, pelacak, atau penyimpanan file. Alat Buka Kunci hanya bekerja jika Anda tahu kata sandinya; tidak ada fitur menebak kata sandi.",
-    "credits": "Dibangun dengan React, pdf-lib, pdf.js, LibreOffice, Ghostscript, dan pdf2docx."
+    "credits": "Dibangun dengan React, pdf-lib, pdf.js, Mediabunny, LibreOffice, Ghostscript, dan pdf2docx."
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",
@@ -339,5 +361,11 @@
   },
   "footer": {
     "made": "Proyek portofolio open source. Tidak berafiliasi dengan layanan PDF mana pun."
+  },
+  "media": {
+    "noVideo": "File ini tidak berisi video.",
+    "noAudio": "Video ini tidak punya suara, jadi tidak ada yang bisa diubah ke MP3.",
+    "noEncoder": "Browser ini belum bisa mengolah video. Coba pakai Chrome atau Edge versi terbaru.",
+    "format": "Format video ini belum bisa dibaca. Coba file MP4 lain."
   }
 }

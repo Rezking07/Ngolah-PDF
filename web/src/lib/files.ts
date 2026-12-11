@@ -21,6 +21,9 @@ export async function detectKind(file: File): Promise<FileKind | null> {
     if (['ppt', 'pptx', 'odp'].includes(ext)) return 'ppt'
   }
   if (ext === 'rtf' && str.startsWith('{\\rtf')) return 'word'
+  // MP4/MOV/M4V (kotak 'ftyp' di byte 4) dan WebM/MKV (EBML)
+  if (str.slice(4, 8) === 'ftyp' && !/^ftyp(M4A|M4B|M4P)/.test(str.slice(4, 11))) return 'video'
+  if (head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) return 'video'
   return null
 }
 
@@ -30,15 +33,25 @@ export const ACCEPT_ATTR: Record<FileKind, string> = {
   word: '.doc,.docx,.odt,.rtf',
   excel: '.xls,.xlsx,.ods',
   ppt: '.ppt,.pptx,.odp',
+  video: '.mp4,.m4v,.mov,.webm,.mkv,video/mp4,video/quicktime,video/webm,video/x-matroska',
 }
 export const KIND_LABEL: Record<FileKind, string> = {
-  pdf: 'PDF', image: 'JPG, PNG, WebP', word: 'DOC, DOCX, ODT', excel: 'XLS, XLSX, ODS', ppt: 'PPT, PPTX, ODP',
+  pdf: 'PDF', image: 'JPG, PNG, WebP', word: 'DOC, DOCX, ODT', excel: 'XLS, XLSX, ODS', ppt: 'PPT, PPTX, ODP', video: 'MP4, MOV, WebM, MKV',
 }
 
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(1).replace(/\.0$/, '')} GB`
+}
+
+export function formatDuration(sec: number): string {
+  const s = Math.round(sec)
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const r = String(s % 60).padStart(2, '0')
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`
 }
 
 export const baseName = (name: string) => name.replace(/\.[^.]+$/, '')

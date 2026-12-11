@@ -9,7 +9,7 @@ const OUT = __dirname + '/../../clone-screens/'
   {
     const b0 = await chromium.launch(); const p0 = await b0.newPage({ locale: 'id-ID' })
     await p0.goto(BASE + '/'); await p0.waitForSelector('main ul > li')
-    console.log(`${(await p0.locator('main ul > li').count()) === 20 ? 'PASS' : 'FAIL'}  home: 20 kartu alat (mode dengan server)`)
+    console.log(`${(await p0.locator('main ul > li').count()) === 22 ? 'PASS' : 'FAIL'}  home: 22 kartu alat (mode dengan server)`)
     await b0.close()
   }
   // PDF besar penuh foto untuk uji kompresi
