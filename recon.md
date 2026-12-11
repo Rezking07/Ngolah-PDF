@@ -2,7 +2,7 @@
 
 Cakupan: tool PDF tanpa akun. Kategori Organize, Optimize, Konversi (gambar dan Office), Edit, dan Keamanan. Ditambah fitur gabung PDF dengan gambar.
 Untuk: proyek belajar dan portofolio. Gratis, tanpa login, dua bahasa (ID/EN).
-Hosting: frontend di GitHub Pages, server konversi gratis (container Docker di Hugging Face Spaces).
+Hosting: frontend di GitHub Pages, server konversi gratis (container Docker di Render, tier gratis).
 Tanggal: 2026-12-11
 
 > Catatan aturan: dokumen ini hanya meniru **fungsi dan pola UX**. Kita tidak memakai nama, logo, warna merek, teks, kode, atau API privat iLovePDF.

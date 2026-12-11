@@ -186,10 +186,10 @@
   },
   "server": {
     "checking": "Memeriksa server konversi…",
-    "waking": "Server sedang dibangunkan. Ini bisa makan waktu hingga satu menit karena server gratis tidur saat tidak dipakai.",
+    "waking": "Server sedang dibangunkan. Server gratis tidur saat sepi, jadi permintaan pertama bisa makan waktu sekitar 1 menit.",
     "ready": "Server siap",
     "down": "Server konversi tidak bisa dihubungi. Coba lagi beberapa saat lagi.",
-    "unconfigured": "Server konversi belum diatur untuk situs ini. Alat yang bekerja di browser tetap bisa dipakai.",
+    "unconfigured": "Alat ini butuh server konversi yang belum aktif di situs ini. Alat lain yang bekerja di browser tetap bisa dipakai.",
     "retry": "Coba lagi",
     "tooBig": "File terlalu besar untuk server (maks. {{size}}).",
     "failed": "Server gagal memproses file: {{reason}}"

@@ -21,7 +21,7 @@ from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
-MAX_BYTES = int(os.getenv("MAX_UPLOAD_MB", "50")) * 1024 * 1024
+MAX_BYTES = int(os.getenv("MAX_UPLOAD_MB", "25")) * 1024 * 1024
 TIMEOUT = int(os.getenv("JOB_TIMEOUT_SECONDS", "120"))
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_10_MIN", "40"))
 ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:4173").split(",") if o.strip()]
@@ -46,7 +46,7 @@ app.add_middleware(
 )
 
 # satu atau dua pekerjaan berat sekaligus: tier gratis hanya punya sedikit CPU
-SLOTS = asyncio.Semaphore(int(os.getenv("CONCURRENT_JOBS", "2")))
+SLOTS = asyncio.Semaphore(int(os.getenv("CONCURRENT_JOBS", "1")))
 _hits: dict[str, deque[float]] = defaultdict(deque)
 
 

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { downloadBlob, formatSize, zipFiles } from '../lib/files'
 import { handOff } from '../lib/handoff'
 import type { RunResult } from '../lib/types'
-import { TOOLS, type ToolDef } from '../tools/registry'
+import { type ToolDef, VISIBLE_TOOLS } from '../tools/registry'
 import { Icon } from './Icons'
 import { ToolIcon } from './ToolCard'
 
@@ -17,7 +17,10 @@ export default function ResultView({ tool, result, onAgain }: { tool: ToolDef; r
   const many = result.files.length > 1
   const allPdf = result.files.every((f) => f.name.toLowerCase().endsWith('.pdf'))
   const next = allPdf
-    ? NEXT_TOOLS.filter((id) => id !== tool.id).map((id) => TOOLS.find((x) => x.id === id)!).slice(0, 4)
+    ? NEXT_TOOLS.filter((id) => id !== tool.id)
+        .map((id) => VISIBLE_TOOLS.find((x) => x.id === id))
+        .filter((x): x is ToolDef => !!x)
+        .slice(0, 4)
     : []
   const pct = result.sizeBefore && result.sizeAfter ? Math.round((1 - result.sizeAfter / result.sizeBefore) * 100) : null
 

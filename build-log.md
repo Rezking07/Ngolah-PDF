@@ -13,6 +13,13 @@
 | S09 404 | 2026-12-11 | selesai | – | |
 | Server | 2026-12-11 | selesai | HTML/URL ke PDF, OCR, Repair, PDF/A (ditunda) | Dockerfile belum dibuild di sini (tidak ada Docker daemon); paket apt-nya perlu dicek saat Space pertama dibuat. |
 
+## Perubahan hosting (2026-12-11)
+
+Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Server dipindah ke Render (web service gratis, Docker, 512 MB RAM, tidur setelah 15 menit).
+- `render.yaml` ditambahkan; Dockerfile membaca `PORT` dari Render.
+- Bawaan server: 1 pekerjaan sekaligus, file maks. 25 MB, batas waktu 180 detik (berdasarkan pengukuran memori: LibreOffice ±180 MB per konversi).
+- Mode tanpa server: bila build tidak punya `VITE_SERVER_URL`, 7 alat server disembunyikan dari beranda, halaman Tentang, dan saran "lanjutkan".
+
 ## Bug yang ditemukan saat test
 
 1. **Navigasi crash di Chromium baru.** `useEffect(() => window.scrollTo(0, 0))` mengembalikan Promise, dan React memanggilnya sebagai fungsi cleanup. Akibatnya aplikasi crash setiap kali pindah halaman. Diperbaiki dengan body `{ }`.
@@ -23,6 +30,6 @@
 ## Hasil test terakhir
 
 - Unit test web: 11/11
-- End-to-end alat browser: 33/33
-- End-to-end alat server: 7/7
+- End-to-end alat browser (mode tanpa server): 35/35
+- End-to-end alat server (mode dengan server): 8/8
 - Test server: 12/12

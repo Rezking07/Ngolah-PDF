@@ -1,4 +1,4 @@
-# Server konversi OlahPDF untuk Hugging Face Spaces (SDK: docker, port 7860)
+# Server konversi OlahPDF. Bisa dijalankan di Render (free web service) atau host Docker mana pun.
 FROM python:3.12-slim
 
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
@@ -11,7 +11,7 @@ RUN apt-get update \
       ghostscript fonts-dejavu fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-core \
  && rm -rf /var/lib/apt/lists/*
 
-# Spaces menjalankan container sebagai user 1000
+# jalankan sebagai user biasa, bukan root
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user PATH=/home/user/.local/bin:$PATH
@@ -22,6 +22,9 @@ RUN pip install --user -r requirements.txt
 
 COPY --chown=user app.py workers.py ./
 
+# Render mengisi PORT sendiri; bawaan 7860 untuk lokal.
+# 512 MB RAM di tier gratis: satu pekerjaan sekaligus, file maks. 25 MB.
+ENV PORT=7860 CONCURRENT_JOBS=1 MAX_UPLOAD_MB=25 JOB_TIMEOUT_SECONDS=180
 EXPOSE 7860
 # --no-access-log: tidak mencatat permintaan sama sekali
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860", "--no-access-log", "--proxy-headers"]
+CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port ${PORT} --no-access-log --proxy-headers --forwarded-allow-ips='*'"]

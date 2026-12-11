@@ -6,7 +6,7 @@
 | Tanggal | 11 Desember 2026 |
 | Jenis proyek | Belajar dan portofolio (tanpa monetisasi) |
 | Platform | Web (responsif, desktop dan mobile) |
-| Hosting | Frontend di GitHub Pages, server konversi di Hugging Face Spaces (gratis) |
+| Hosting | Frontend di GitHub Pages, server konversi di Render (web service gratis) |
 | Bahasa UI | Indonesia dan Inggris |
 | Akun | Tidak ada, langsung pakai |
 | Dokumen pendukung | `recon.md` (layar, alur, komponen, data), `features.csv` (56 fitur) |
@@ -68,7 +68,7 @@ Untuk alamat gratis, cukup `namauser.github.io/olahpdf`.
 ## 5. Arsitektur
 
 ```
- Browser (GitHub Pages, statis)                       Server gratis (Hugging Face Spaces, Docker)
+ Browser (GitHub Pages, statis)                       Server gratis (Render, Docker)
  ┌──────────────────────────────────────┐             ┌────────────────────────────────────────┐
  │ React + TypeScript + Vite             │  HTTPS      │ FastAPI (Python)                        │
  │ Tool lokal (Web Worker):              │────────────▶│  LibreOffice headless  (Office → PDF)   │
@@ -96,17 +96,17 @@ Server hanya untuk hal yang butuh LibreOffice, Ghostscript, atau Python.
 | PDF di browser | pdf-lib, pdfjs-dist, qpdf-wasm, JSZip | Semuanya open source |
 | Editor kanvas | Konva atau Fabric.js di atas render pdf.js | Untuk Edit PDF, Sign, Watermark |
 | Backend | FastAPI di Docker | Ringan, dokumentasi API otomatis |
-| CI/CD | GitHub Actions | Build dan deploy ke Pages otomatis; sinkronkan folder `server/` ke Space |
+| CI/CD | GitHub Actions | Build dan deploy ke Pages otomatis; Render membangun `server/` langsung dari repo (`render.yaml`) |
 | Tes | Vitest (unit), Playwright (E2E) | Tes alur unggah sampai unduh dengan PDF contoh |
 
 ### Hosting gratis: hal yang perlu diketahui
 
 - **GitHub Pages:** hanya file statis. Repo harus publik (untuk akun gratis), dan itu cocok untuk portofolio.
-- **Hugging Face Spaces (Docker, CPU gratis):** cukup kuat untuk LibreOffice, tetapi Space **tidur kalau lama tidak dipakai**.
+- **Render (Docker, web service gratis):** RAM sekitar 512 MB, cukup untuk satu konversi LibreOffice sekaligus (diukur ±180 MB). Server **tidur setelah 15 menit tanpa akses**.
   Permintaan pertama setelah tidur bisa memakan 30 sampai 90 detik.
   Solusinya di UI: frontend memanggil `GET /health` begitu pengguna membuka tool server, lalu menampilkan "Menyiapkan server…" dengan progress.
-  Batas spesifikasi dan aturan tidur bisa berubah, jadi cek halaman harga Hugging Face saat deploy.
-- **Alternatif cadangan:** Render atau Fly.io tier gratis. RAM-nya lebih kecil, jadi LibreOffice bisa kehabisan memori.
+  Batas spesifikasi dan aturan tidur bisa berubah, jadi cek halaman harga Render saat deploy. (Catatan Des 2026: Hugging Face tidak lagi menggratiskan Space Docker, jadi server dipindah ke Render.)
+- **Alternatif bila Render berubah:** mode tanpa server (13 alat browser tetap jalan), atau host Docker lain yang punya tier gratis.
 - **Lisensi:** Ghostscript dan PyMuPDF (dipakai pdf2docx) berlisensi AGPL. Untuk repo publik itu aman,
   asalkan seluruh kode server ikut dipublikasikan. Cantumkan lisensinya di README.
 
@@ -213,7 +213,7 @@ Alur lain (Split, Compress, Office, Edit, Sign, dan seterusnya) tercantum di `re
 | --- | --- | --- |
 | **M0 Fondasi** | Repo, Vite + React + TS, Tailwind, i18n, routing, deploy otomatis ke GitHub Pages, beranda + filter + pencarian, komponen Dropzone / Workspace / Hasil | 1 minggu |
 | **M1 Tool browser inti** | Gabung PDF + gambar, Merge, Split, Rotate, Organize, JPG ke PDF, PDF ke JPG | 1–2 minggu |
-| **M2 Server** | Docker FastAPI di Hugging Face Spaces, `/health`, Word/PPT/Excel ke PDF, Compress, UI "membangunkan server" | 1 minggu |
+| **M2 Server** | Docker FastAPI di Render, `/health`, Word/PPT/Excel ke PDF, Compress, UI "membangunkan server" | 1 minggu |
 | **M3 Edit & Keamanan** | Watermark, Nomor halaman, Protect, Unlock, Sign, Edit teks | 1–2 minggu |
 | **M4 Konversi dari PDF** | PDF ke Word, Excel, PPT, HTML ke PDF | 1 minggu |
 | **M5 Poles** | Aksesibilitas, mode gelap, PWA, E2E lengkap, README portofolio (GIF demo, diagram arsitektur), halaman Tentang & Privasi | 1 minggu |

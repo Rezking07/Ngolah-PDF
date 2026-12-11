@@ -1,0 +1,24 @@
+# Blueprint Render: New + > Blueprint > pilih repo ini.
+# Hanya membuat server konversi; frontend tetap di GitHub Pages.
+services:
+  - type: web
+    name: olahpdf-converter
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - server/**
+    envVars:
+      # Isi saat Blueprint dibuat, mis. https://namauser.github.io
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: CONCURRENT_JOBS
+        value: "1"
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: JOB_TIMEOUT_SECONDS
+        value: "180"

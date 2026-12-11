@@ -186,10 +186,10 @@
   },
   "server": {
     "checking": "Checking the conversion server…",
-    "waking": "Waking the server up. This can take up to a minute because the free server sleeps when idle.",
+    "waking": "Waking the server up. The free server sleeps when idle, so the first request can take about a minute.",
     "ready": "Server ready",
     "down": "Can't reach the conversion server. Please try again in a moment.",
-    "unconfigured": "No conversion server is set up for this site. Browser tools still work.",
+    "unconfigured": "This tool needs a conversion server that is not active on this site yet. Browser tools still work.",
     "retry": "Try again",
     "tooBig": "File is too large for the server (max {{size}}).",
     "failed": "The server could not process the file: {{reason}}"

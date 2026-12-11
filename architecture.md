@@ -14,7 +14,7 @@ Nama kerja: **OlahPDF**. Bisa diganti nanti; nama hanya ada di `web/src/config.t
 | database | **tidak ada** | tanpa akun; state di memori, pengaturan di localStorage |
 | auth / payments / email | **tidak ada** | keputusan user |
 | server | FastAPI + LibreOffice + Ghostscript + pdf2docx + pdfplumber + python-pptx, Docker | konversi Office dan compress |
-| hosting | GitHub Pages (web), Hugging Face Spaces Docker (server) | Rp0 |
+| hosting | GitHub Pages (web), Render Docker (server) | Rp0 |
 | CI | GitHub Actions: build + deploy Pages | otomatis setiap push ke `main` |
 
 ## Schema
@@ -54,4 +54,4 @@ Webhooks: tidak ada. Jobs: tidak ada (file dihapus di `finally` setiap request; 
 2. **Must-haves browser:** Merge, Split, Rotate, Organize/Remove, JPG→PDF, PDF→JPG, Watermark, Page numbers, Protect, Unlock, Sign.
 3. **Must-haves server:** Office→PDF, PDF→Word, Compress (+ Excel/PPT dari PDF).
 4. **Should/could:** Edit teks, Crop, mode gelap, PWA.
-5. Deploy: GitHub Actions ke Pages; `server/` ke Hugging Face Space.
+5. Deploy: GitHub Actions ke Pages; `server/` ke Render lewat `render.yaml`.

@@ -62,28 +62,4 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # Opsional: kirim folder server/ ke Hugging Face Space.
-  # Butuh secret HF_TOKEN (token tulis) dan variable HF_SPACE (mis. namauser/olahpdf-converter).
-  deploy-space:
-    if: github.event_name != 'pull_request' && vars.HF_SPACE != ''
-    needs: [server]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install huggingface_hub
-      - name: Upload server/ ke Space
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          SPACE: ${{ vars.HF_SPACE }}
-        run: |
-          python - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
-              folder_path="server", repo_id=os.environ["SPACE"], repo_type="space",
-              ignore_patterns=["tests/*", ".venv/*", "__pycache__/*", "*.pyc"],
-          )
-          PY
+  # Server di-deploy oleh Render langsung dari repo (render.yaml), bukan dari workflow ini.

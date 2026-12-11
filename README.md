@@ -8,10 +8,10 @@ Tanpa akun, tanpa iklan, dan tersedia dalam dua bahasa (Indonesia dan Inggris).
 ## Arsitektur
 
 ```
- Browser (GitHub Pages, statis)                    Server konversi (Hugging Face Spaces, Docker)
+ Browser (GitHub Pages, statis)                    Server konversi (Render, Docker)    
  ┌──────────────────────────────────┐   HTTPS     ┌───────────────────────────────────────────┐
  │ React + TypeScript + Vite        │────────────▶│ FastAPI                                   │
- │ 14 alat berjalan di perangkat:   │  multipart  │  LibreOffice  Word/Excel/PPT → PDF        │
+ │ 13 alat berjalan di perangkat:   │  multipart  │  LibreOffice  Word/Excel/PPT → PDF        │
  │  pdf-lib  gabung, pisah, putar,  │◀────────────│  pdf2docx     PDF → Word                  │
  │           watermark, kunci       │  file hasil │  pdfplumber   PDF → Excel                 │
  │  pdf.js   thumbnail, PDF → JPG   │             │  PyMuPDF      PDF → PowerPoint            │
@@ -25,8 +25,9 @@ Tanpa akun, tanpa iklan, dan tersedia dalam dua bahasa (Indonesia dan Inggris).
 | Folder | Isi |
 | --- | --- |
 | `web/` | frontend (Vite, React 19, Tailwind, i18next, dnd-kit) |
-| `server/` | server konversi (FastAPI, Dockerfile untuk Hugging Face Spaces) |
-| `.github/workflows/deploy.yml` | test, build, deploy ke GitHub Pages (+ opsional ke Space) |
+| `server/` | server konversi (FastAPI + Dockerfile) |
+| `render.yaml` | Blueprint Render untuk server konversi |
+| `.github/workflows/deploy.yml` | test, build, deploy ke GitHub Pages |
 | `PRD.md`, `recon.md`, `architecture.md`, `features.csv`, `build-log.md` | dokumen produk dan catatan pembangunan |
 
 ## Menjalankan secara lokal
@@ -56,20 +57,24 @@ cd server && .venv/bin/uvicorn app:app --port 7860
 | Perintah | Isi |
 | --- | --- |
 | `cd web && npm test` | 11 unit test operasi PDF (gabung, pisah, rotasi, watermark, nomor, kunci, koordinat halaman berotasi) |
-| `cd web && npm run e2e` | 33 pemeriksaan end-to-end di Chromium (butuh `npx vite preview --port 4173` berjalan) |
-| `cd web && npm run e2e:server` | 7 pemeriksaan alat server lewat browser (butuh server lokal + build dengan `VITE_SERVER_URL`) |
+| `cd web && npm run e2e` | 35 pemeriksaan end-to-end di Chromium (butuh `npx vite preview --port 4173` berjalan) |
+| `cd web && npm run e2e:server` | 8 pemeriksaan alat server lewat browser (butuh server lokal + build dengan `VITE_SERVER_URL`) |
 | `cd server && .venv/bin/python -m pytest -q tests` | 12 test server dengan LibreOffice dan Ghostscript sungguhan |
 
 ## Deploy (gratis)
 
-1. **Server:** buat Space baru di Hugging Face dengan SDK **Docker**, lalu unggah isi folder `server/`.
-   Di Settings → Variables, isi `ALLOWED_ORIGINS` dengan `https://<user>.github.io`.
-   Alamat server menjadi `https://<user>-<nama-space>.hf.space`.
-2. **Frontend:** push repo ini ke GitHub. Di Settings → Pages, pilih Source: **GitHub Actions**.
-   Di Settings → Secrets and variables → Actions → Variables, isi `SERVER_URL` dengan alamat Space.
-3. (Opsional) Isi variable `HF_SPACE` (`<user>/<nama-space>`) dan secret `HF_TOKEN` supaya folder `server/` ikut dikirim ke Space setiap push.
+Bisa dilakukan bertahap. Tahap 1 saja sudah menghasilkan situs yang berfungsi.
 
-Server gratis tidur saat lama tidak dipakai. Frontend menampilkan "Server sedang dibangunkan" dan menunggu hingga sekitar 2 menit.
+**Tahap 1: web saja (GitHub Pages).**
+Push repo ini ke GitHub, lalu buka Settings → Pages dan pilih Source: **GitHub Actions**.
+Selama variable `SERVER_URL` kosong, situs berjalan dalam mode tanpa server. Ke-13 alat yang bekerja di browser bisa dipakai, sedangkan 7 alat server disembunyikan.
+
+**Tahap 2: server (Render).**
+1. Di Render: **New + → Blueprint**, pilih repo ini, lalu isi `ALLOWED_ORIGINS` dengan `https://<user>.github.io`.
+2. Setelah server hidup, buka GitHub Settings → Secrets and variables → Actions → Variables dan isi `SERVER_URL` dengan alamat `onrender.com`-nya.
+3. Jalankan ulang workflow (Actions → Test & deploy → Run workflow). Ketujuh alat server akan muncul.
+
+Server gratis Render tidur setelah 15 menit sepi; pengguna pertama sesudahnya menunggu sekitar 1 menit. Detail dan hasil pengukuran memori ada di `server/README.md`.
 
 ## Lisensi
 

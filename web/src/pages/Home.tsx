@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/Icons'
 import { ToolCard } from '../components/ToolCard'
 import type { Category } from '../lib/types'
-import { CATEGORIES, TOOLS } from '../tools/registry'
+import { CATEGORIES, VISIBLE_TOOLS } from '../tools/registry'
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
@@ -16,7 +16,7 @@ export default function Home() {
   const list = useMemo(() => {
     const words = norm(q).split(/\s+/).filter(Boolean)
     const other = i18n.getFixedT(i18n.resolvedLanguage === 'en' ? 'id' : 'en')
-    return TOOLS.filter((tool) => {
+    return VISIBLE_TOOLS.filter((tool) => {
       if (cat !== 'all' && tool.category !== cat) return false
       if (!words.length) return true
       // cocokkan di awal kata, supaya "word" tidak mengenai "password"

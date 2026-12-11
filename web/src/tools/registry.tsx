@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import type { ComponentType } from 'react'
 import type { IconName } from '../components/Icons'
+import { SERVER_URL } from '../config'
 import { baseName, pdfBlob, readBytes } from '../lib/files'
 import type { ImagePageOptions, WatermarkOptions } from '../lib/pdf/ops'
 import { postFile } from '../lib/server'
@@ -305,4 +306,10 @@ function stampRun(suffix: string) {
 }
 
 export const getTool = (id: string | undefined) => TOOLS.find((t) => t.id === id)
-export const CATEGORIES: Category[] = ['organize', 'optimize', 'convert', 'edit', 'security']
+
+/** Alat server disembunyikan bila build tidak punya VITE_SERVER_URL (mode tanpa server). */
+export const SERVER_ENABLED = SERVER_URL !== ''
+export const VISIBLE_TOOLS = TOOLS.filter((t) => t.runsOn === 'browser' || SERVER_ENABLED)
+
+const ALL_CATEGORIES: Category[] = ['organize', 'optimize', 'convert', 'edit', 'security']
+export const CATEGORIES = ALL_CATEGORIES.filter((c) => VISIBLE_TOOLS.some((t) => t.category === c))

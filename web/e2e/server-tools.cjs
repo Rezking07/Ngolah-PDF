@@ -6,6 +6,12 @@ fs.mkdirSync(TMP, { recursive: true })
 const BASE = (process.env.BASE_URL || 'http://localhost:4173') + '/#'
 const OUT = __dirname + '/../../clone-screens/'
 ;(async () => {
+  {
+    const b0 = await chromium.launch(); const p0 = await b0.newPage({ locale: 'id-ID' })
+    await p0.goto(BASE + '/'); await p0.waitForSelector('main ul > li')
+    console.log(`${(await p0.locator('main ul > li').count()) === 20 ? 'PASS' : 'FAIL'}  home: 20 kartu alat (mode dengan server)`)
+    await b0.close()
+  }
   // PDF besar penuh foto untuk uji kompresi
   const { PDFDocument } = require('@cantoo/pdf-lib')
   const big = await PDFDocument.create()

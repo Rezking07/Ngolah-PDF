@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icons'
 import { ToolIcon } from '../components/ToolCard'
-import { TOOLS } from '../tools/registry'
+import { VISIBLE_TOOLS } from '../tools/registry'
 
 export default function About() {
   const { t } = useTranslation()
@@ -23,7 +23,7 @@ export default function About() {
             </tr>
           </thead>
           <tbody>
-            {TOOLS.map((tool) => (
+            {VISIBLE_TOOLS.map((tool) => (
               <tr key={tool.id} className="border-t border-line">
                 <td className="px-4 py-2.5">
                   <Link to={`/${tool.id}`} className="flex items-center gap-3 font-semibold hover:text-brand-700">

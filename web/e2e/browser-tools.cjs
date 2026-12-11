@@ -34,13 +34,18 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
   // ---- Beranda
   await page.goto(BASE + '/')
   await page.waitForSelector('text=Olah PDF tanpa ribet')
-  ok('home: 20 kartu alat', (await page.locator('main ul > li').count()) === 20)
+  // mode tanpa server: 6 alat server disembunyikan
+  const cards = await page.locator('main ul > li').count()
+  ok('home: 13 kartu alat (mode tanpa server)', cards === 13, `${cards}`)
+  ok('home: kategori Optimasi tersembunyi', (await page.getByRole('button', { name: 'Optimasi' }).count()) === 0)
   await page.screenshot({ path: OUT + 'S01-home-desktop.png' })
   await page.getByRole('button', { name: 'Keamanan' }).click()
   ok('home: filter Keamanan = 3', (await page.locator('main ul > li').count()) === 3)
   await page.getByRole('button', { name: 'Semua' }).click()
+  await page.getByRole('searchbox').fill('gabung')
+  ok('home: cari "gabung" = 2', (await page.locator('main ul > li').count()) === 2)
   await page.getByRole('searchbox').fill('word')
-  ok('home: cari "word" = 2', (await page.locator('main ul > li').count()) === 2)
+  ok('home: alat server tidak muncul di pencarian', (await page.locator('main ul > li').count()) === 0)
   await page.getByRole('searchbox').fill('zzzz')
   ok('home: cari kosong tampil pesan', await page.getByText('Tidak ada alat').isVisible())
   await page.getByRole('searchbox').fill('')
@@ -182,7 +187,7 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
 
   // ---- Alat server tanpa server
   await page.goto(BASE + '/word-to-pdf')
-  ok('server: pesan belum diatur', await page.getByText('Server konversi belum diatur').isVisible())
+  ok('server: link langsung menjelaskan server belum aktif', await page.getByText('belum aktif di situs ini').isVisible())
   await page.screenshot({ path: OUT + 'S02-upload-server.png' })
 
   // ---- 404 & tentang
