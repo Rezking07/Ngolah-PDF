@@ -18,7 +18,7 @@ export default {
       },
       borderRadius: { card: 'var(--radius-card)', control: 'var(--radius-control)' },
       boxShadow: { card: 'var(--shadow-card)', lift: 'var(--shadow-lift)' },
-      fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'] },
+      fontFamily: { sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
       maxWidth: { page: '78rem' },
     },
   },

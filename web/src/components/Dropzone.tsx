@@ -52,7 +52,7 @@ export default function Dropzone({ accepts, multiple, maxSize, onFiles, compact 
 
   if (compact) {
     return (
-      <div {...dragProps} className={`flex min-h-36 flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed p-4 text-center transition ${over ? 'border-brand-600 bg-brand-50' : 'border-line-strong'}`}>
+      <div {...dragProps} className={`flex min-h-36 flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed bg-surface-raised/60 p-4 text-center transition ${over ? 'border-brand-600 bg-brand-50' : 'border-line-strong'}`}>
         <button type="button" className="btn-secondary !rounded-full !p-3" onClick={() => input.current?.click()} aria-label={t('upload.chooseMore')}>
           <Icon name="plus" />
         </button>
@@ -65,21 +65,21 @@ export default function Dropzone({ accepts, multiple, maxSize, onFiles, compact 
   return (
     <div
       {...dragProps}
-      className={`flex flex-col items-center rounded-[1.5rem] border-2 border-dashed px-6 py-14 text-center transition sm:py-20 ${
+      className={`flex flex-col items-center rounded-card border-2 border-dashed px-6 py-12 text-center shadow-card transition-colors sm:py-16 ${
         over ? 'border-brand-600 bg-brand-50' : 'border-line-strong bg-surface-raised'
       }`}
     >
-      <span className="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
-        <Icon name="upload" size={30} />
-      </span>
-      <button type="button" className="btn-primary btn-xl shadow-lift" onClick={() => input.current?.click()}>
+      <Icon name="upload" size={30} className="mb-5 text-brand-700" />
+      <button type="button" className="btn-primary btn-xl" onClick={() => input.current?.click()}>
         {t('upload.choose')}
       </button>
       <p className="mt-4 text-ink-muted">
         {t('upload.or')} {over ? t('upload.dragActive') : t('upload.drop').toLowerCase()}
       </p>
-      <p className="mt-3 text-xs text-ink-subtle">
-        {t('upload.accepts', { formats })} · {t('upload.maxSize', { size: formatSize(maxSize) })}
+      <p className="mt-4 text-xs leading-relaxed text-ink-subtle">
+        {t('upload.accepts', { formats })}
+        <br />
+        {t('upload.maxSize', { size: formatSize(maxSize) })}
       </p>
       {picker}
     </div>

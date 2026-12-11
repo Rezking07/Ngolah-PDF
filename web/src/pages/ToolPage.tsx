@@ -8,7 +8,7 @@ import PageEditor from '../components/PageEditor'
 import PageGrid, { initialPages } from '../components/PageGrid'
 import ResultView from '../components/ResultView'
 import ServerStatus from '../components/ServerStatus'
-import { ToolIcon } from '../components/ToolCard'
+import { CAT_DOT, ToolIcon } from '../components/ToolCard'
 import { MAX_BROWSER_FILE, MAX_SERVER_FILE } from '../config'
 import { detectKind, formatSize, uid } from '../lib/files'
 import { takeHandoff } from '../lib/handoff'
@@ -160,23 +160,34 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
 
   return (
     <div className="mx-auto max-w-page px-4 pb-24 pt-6 sm:px-6">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-muted hover:text-ink">
-        <Icon name="left" size={16} /> {t('work.back')}
-      </Link>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-semibold text-ink-muted">
+        <Link to="/" className="inline-flex items-center gap-1 hover:text-ink hover:underline underline-offset-4">
+          <Icon name="left" size={16} /> {t('work.back')}
+        </Link>
+        <span aria-hidden="true" className="text-line-strong">/</span>
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          <span className={`h-2.5 w-2.5 rounded-[2px] ${CAT_DOT[tool.category]}`} aria-hidden="true" />
+          {t(`cat.${tool.category}`)}
+        </span>
+      </nav>
 
-      <header className={`mx-auto mt-4 flex flex-col items-center text-center ${stage === 'select' ? 'mb-10 max-w-2xl' : 'mb-6'}`}>
+      <header className={`mt-6 flex items-start gap-4 sm:gap-5 ${stage === 'select' ? 'mb-8 max-w-3xl' : 'mb-6'}`}>
         <ToolIcon icon={tool.icon} category={tool.category} size={stage === 'select' ? 'lg' : 'md'} />
-        <h1 className={`mt-4 font-extrabold tracking-tight ${stage === 'select' ? 'text-4xl' : 'text-2xl'}`}>{name}</h1>
-        {stage === 'select' && <p className="mt-3 text-lg text-ink-muted">{t(`tools.${tool.id}.desc`)}</p>}
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1 text-xs font-medium text-ink-muted shadow-card">
-          <Icon name={tool.runsOn === 'browser' ? 'device' : 'cloud'} size={14} />
-          <span>{t(tool.runsOn === 'browser' ? 'privacy.browser' : 'privacy.server')}</span>
-          <span className="hidden text-ink-subtle sm:inline">· {t(tool.runsOn === 'browser' ? 'privacy.browserLong' : 'privacy.serverLong')}</span>
-        </p>
+        <div className="min-w-0">
+          <h1 className={`font-extrabold leading-[1.05] tracking-[-0.03em] ${stage === 'select' ? 'text-[34px] sm:text-[44px]' : 'text-[26px]'}`}>{name}</h1>
+          {stage === 'select' && <p className="mt-3 max-w-[36rem] text-[17px] leading-relaxed text-ink-muted">{t(`tools.${tool.id}.desc`)}</p>}
+          <p className="mt-3 flex items-start gap-1.5 text-[13px] text-ink-muted">
+            <Icon name={tool.runsOn === 'browser' ? 'device' : 'cloud'} size={16} className="mt-px shrink-0" />
+            <span>
+              <strong className="font-semibold text-ink">{t(tool.runsOn === 'browser' ? 'privacy.browser' : 'privacy.server')}.</strong>{' '}
+              <span className="hidden sm:inline">{t(tool.runsOn === 'browser' ? 'privacy.browserLong' : 'privacy.serverLong')}</span>
+            </span>
+          </p>
+        </div>
       </header>
 
       {notices.length > 0 && stage !== 'done' && (
-        <div role="alert" className="mx-auto mb-4 max-w-3xl rounded-control bg-warn-soft px-4 py-3 text-sm">
+        <div role="alert" className="mb-4 max-w-3xl rounded-control bg-warn-soft px-4 py-3 text-sm">
           <div className="flex items-start gap-2">
             <Icon name="alert" size={18} className="mt-px shrink-0 text-warn" />
             <ul className="flex-1 space-y-0.5">{notices.map((n, i) => <li key={i}>{n}</li>)}</ul>
@@ -186,11 +197,11 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
       )}
 
       {stage !== 'done' && tool.runsOn === 'server' && (
-        <div className="mx-auto max-w-3xl"><ServerStatus state={server.state} onRetry={server.retry} /></div>
+        <div className="max-w-3xl"><ServerStatus state={server.state} onRetry={server.retry} /></div>
       )}
 
       {stage === 'select' && (
-        <div className="mx-auto max-w-3xl">
+        <div className="max-w-3xl">
           <Dropzone accepts={tool.accepts} multiple={tool.multiple} maxSize={maxSize} onFiles={addFiles} />
         </div>
       )}
@@ -255,7 +266,7 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
                   </>
                 ) : (
                   <>
-                    {t(`tools.${tool.id}.action`)} <Icon name="arrowRight" size={18} />
+                    {t(`tools.${tool.id}.action`)}
                   </>
                 )}
               </button>

@@ -2,68 +2,83 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== Design tokens OlahPDF (identitas sendiri: hijau toska + abu tinta) ===== */
+/* ===== Design tokens OlahPDF =====
+   Dunia berkas kantor: meja abu dingin, kertas HVS putih, tinta stempel ungu,
+   dan warna stopmap untuk tiap kategori alat. */
 :root {
-  --brand-50: 240 253 250;
-  --brand-100: 204 251 241;
-  --brand-200: 153 246 228;
-  --brand-500: 20 184 166;
-  --brand-600: 13 148 136;
-  --brand-700: 15 118 110;
-  --brand-800: 17 94 89;
+  /* tinta stempel */
+  --brand-50: 245 242 251;
+  --brand-100: 234 227 248;
+  --brand-200: 211 198 240;
+  --brand-500: 122 88 205;
+  --brand-600: 95 62 176;
+  --brand-700: 74 45 143;
+  --brand-800: 56 32 112;
 
-  --ink: 17 24 39;
-  --ink-muted: 75 85 99;
-  --ink-subtle: 120 129 143;
+  --ink: 28 30 38;
+  --ink-muted: 72 76 90;
+  --ink-subtle: 112 117 132;
 
+  /* kertas di atas meja */
   --surface: 255 255 255;
   --surface-raised: 255 255 255;
-  --surface-sunken: 246 247 249;
+  --surface-sunken: 230 233 238;
 
-  --line: 229 231 235;
-  --line-strong: 203 208 216;
+  --line: 219 223 230;
+  --line-strong: 190 196 206;
 
-  --danger: 200 40 50;
-  --danger-soft: 254 236 237;
-  --warn: 180 110 0;
-  --warn-soft: 255 246 224;
-  --ok: 15 118 70;
-  --ok-soft: 230 248 238;
+  --danger: 196 44 52;
+  --danger-soft: 253 236 237;
+  --warn: 150 96 0;
+  --warn-soft: 255 244 214;
+  --ok: 22 120 72;
+  --ok-soft: 228 245 235;
 
-  --cat-organize: 79 70 229;
-  --cat-optimize: 5 150 105;
-  --cat-convert: 2 132 199;
-  --cat-edit: 192 38 211;
-  --cat-security: 217 119 6;
-  --cat-media: 225 29 72;
+  /* warna stopmap */
+  --cat-organize: 39 95 201;
+  --cat-optimize: 25 128 78;
+  --cat-convert: 176 120 0;
+  --cat-edit: 214 98 22;
+  --cat-security: 74 86 104;
+  --cat-media: 200 56 52;
 
-  --radius-card: 1rem;
-  --radius-control: 0.625rem;
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
-  --shadow-lift: 0 10px 30px -12px rgb(16 24 40 / 0.25);
+  --radius-card: 4px;
+  --radius-control: 8px;
+  /* lembar kertas: tepi bawah seperti tumpukan */
+  --shadow-card: 0 1px 0 rgb(28 30 38 / 0.06), 0 1px 3px rgb(28 30 38 / 0.06);
+  --shadow-lift: 0 1px 0 rgb(28 30 38 / 0.08), 0 12px 24px -16px rgb(28 30 38 / 0.35);
   color-scheme: light;
 }
 
 .dark {
-  --ink: 236 239 243;
-  --ink-muted: 176 184 196;
-  --ink-subtle: 136 145 160;
-  --surface: 17 20 26;
-  --surface-raised: 26 30 38;
-  --surface-sunken: 12 14 18;
-  --line: 44 50 62;
-  --line-strong: 66 74 90;
+  --ink: 234 236 241;
+  --ink-muted: 178 183 196;
+  --ink-subtle: 138 144 160;
+  --surface: 30 33 41;
+  --surface-raised: 30 33 41;
+  --surface-sunken: 19 21 26;
+  --line: 48 53 65;
+  --line-strong: 70 77 93;
   --danger-soft: 60 20 24;
   --warn-soft: 56 40 10;
   --ok-soft: 14 48 34;
-  --brand-50: 14 40 38;
-  --brand-100: 18 58 54;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --brand-50: 40 32 66;
+  --brand-100: 52 40 88;
+  --brand-200: 88 70 140;
+  --cat-organize: 110 156 240;
+  --cat-optimize: 76 186 128;
+  --cat-convert: 222 172 52;
+  --cat-edit: 238 140 72;
+  --cat-security: 150 162 182;
+  --cat-media: 236 110 104;
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 12px 24px -16px rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
 
 html, body, #root { min-height: 100%; }
-body { @apply bg-surface-sunken text-ink font-sans antialiased; }
+body { @apply bg-surface-sunken text-ink font-sans antialiased; font-size: 15px; line-height: 1.55; }
+h1, h2, h3 { text-wrap: balance; }
 :focus-visible { outline: 3px solid rgb(var(--brand-500)); outline-offset: 2px; }
 
 @layer components {
@@ -72,9 +87,21 @@ body { @apply bg-surface-sunken text-ink font-sans antialiased; }
   .btn-secondary { @apply btn border border-line-strong bg-surface-raised text-ink hover:bg-surface-sunken; }
   .btn-ghost { @apply btn text-ink-muted hover:bg-surface-sunken hover:text-ink; }
   .btn-danger { @apply btn bg-danger text-white hover:opacity-90; }
-  .btn-xl { @apply px-8 py-4 text-lg rounded-card; }
+  .btn-xl { @apply px-8 py-4 text-base rounded-control; }
   .card { @apply rounded-card border border-line bg-surface-raised shadow-card; }
   .field { @apply w-full rounded-control border border-line-strong bg-surface-raised px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200; }
   .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
   .hint { @apply mt-1 text-xs text-ink-subtle; }
+}
+
+/* ===== Cap stempel di beranda: satu momen gerak, saat halaman dibuka ===== */
+@keyframes stamp-press {
+  0% { opacity: 0; transform: rotate(-9deg) scale(1.35); }
+  60% { opacity: 1; transform: rotate(-9deg) scale(0.96); }
+  100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+}
+.stamp { transform: rotate(-9deg); animation: stamp-press 420ms cubic-bezier(.2,.8,.3,1) 250ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .stamp { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }

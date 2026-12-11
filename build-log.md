@@ -40,3 +40,12 @@ Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Se
 - **Kategori baru Video & Audio** (`web/src/lib/media/convert.ts`, Mediabunny 1.66, MPL-2.0): Kecilkan Video (MP4, sisi pendek maks. 1080/720/480, bitrate dari piksel/detik) dan MP4 ke MP3 (128/192/320 kbps, encoder MP3 WASM dimuat malas). Batas 2 GB per file. Kode media hanya dimuat saat alat dipakai; beranda tetap ~151 KB gzip.
 - Hasil e2e (`npm run e2e:media`, 21/21): PDF 3 halaman berfoto 1,37 MB → 112 KB dengan teks tetap terbaca; video 1080p 6 dtk 9,2 MB → 1,6 MB (720p); video potret ber-metadata rotasi tetap potret; MP3 320 kbps durasi pas; WebM bisa; video bisu memberi pesan jelas. `npm run e2e` 35/35, unit test 14/14.
 - Catatan: Chromium di Linux tidak punya encoder AAC di WebCodecs, jadi suara memakai Opus di dalam MP4. Chrome/Edge di Windows/macOS memakai AAC.
+
+## 2026-12-11 · Tampilan baru: berkas kantor, stopmap, dan cap stempel
+
+- Mengganti pola "kit kartu SaaS" (grid kartu bulat seragam, hero di tengah, teal) dengan dunia berkas kantor Indonesia: meja abu dingin, lembar kertas putih bersudut hampir siku (4px), tinta stempel ungu `#4A2D8F` sebagai warna utama, dan warna stopmap untuk tiap kategori.
+- Beranda rata kiri; alat dikelompokkan per kategori sebagai map bertab warna, isinya baris alat (bukan kartu terpisah). Satu elemen menonjol: cap stempel SVG bertekstur tinta dengan animasi "ditekan" sekali saat halaman dibuka (mati bila reduced motion).
+- Plus Jakarta Sans (variable, OFL) sekarang benar-benar dimuat; sebelumnya hanya disebut di config dan jatuh ke font sistem.
+- Halaman alat: breadcrumb dengan warna kategori, judul rata kiri, keterangan privasi satu baris. Halaman hasil berupa lembar rata kiri; persentase hemat juga tampil untuk video.
+- Dibuang: label HURUF BESAR, panah "→" di tombol, pill dengan titik tengah, bayangan "lift" saat hover.
+- Tes: unit 14/14, e2e 35/35, e2e media 21/21.

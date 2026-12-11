@@ -11,11 +11,15 @@
   },
   "home": {
     "title": "Olah PDF tanpa ribet",
-    "subtitle": "Gabung, pisah, kecilkan, ubah format, dan tanda tangani PDF. Gratis, tanpa daftar, dan sebagian besar alat bekerja langsung di perangkat Anda.",
+    "subtitle": "Gabung, pisah, kecilkan, dan tanda tangani PDF. Ada juga alat untuk mengecilkan video dan mengubah MP4 ke MP3. Sebagian besar alat bekerja langsung di perangkat Anda.",
     "search": "Cari alat, mis. \"gabung\" atau \"word\"",
     "noResults": "Tidak ada alat yang cocok dengan \"{{q}}\".",
     "clearSearch": "Hapus pencarian",
-    "filterLabel": "Kategori alat"
+    "filterLabel": "Kategori alat",
+    "stampRing": "TANPA AKUN ✦ TANPA IKLAN ✦ TANPA TANDA AIR ✦ ",
+    "stampCenter": "GRATIS",
+    "stampLabel": "Gratis, tanpa akun, tanpa iklan, dan hasil tanpa tanda air.",
+    "toolCount": "{{count}} alat"
   },
   "cat": {
     "all": "Semua",

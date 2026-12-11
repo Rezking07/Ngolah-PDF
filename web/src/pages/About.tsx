@@ -16,7 +16,7 @@ export default function About() {
 
       <div className="card mt-6 overflow-hidden">
         <table className="w-full text-left text-sm">
-          <thead className="bg-surface-sunken text-xs uppercase tracking-wide text-ink-subtle">
+          <thead className="bg-surface-sunken text-[13px] font-semibold text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3">{t('about.tool')}</th>
               <th scope="col" className="px-4 py-3">{t('about.where')}</th>

@@ -96,7 +96,7 @@ export function ImageOptionsPanel({ value, onChange, heading }: OptionsProps<Ima
   const { t } = useTranslation()
   return (
     <div>
-      {heading && <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-ink-subtle">{t('opt.imagesHeading')}</p>}
+      {heading && <p className="mb-4 text-[13px] font-semibold text-ink-muted">{t('opt.imagesHeading')}</p>}
       <Select label={t('opt.pageSize')} value={value.pageSize} onChange={(pageSize) => onChange({ ...value, pageSize })}
         options={[{ value: 'A4', label: 'A4' }, { value: 'Letter', label: 'Letter' }, { value: 'fit', label: t('opt.pageSizeFit') }]} />
       {value.pageSize !== 'fit' && (

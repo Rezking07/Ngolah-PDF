@@ -46,7 +46,7 @@ export default function Layout() {
     window.scrollTo(0, 0)
   }, [pathname])
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    `hidden rounded-control px-3 py-2 text-sm font-semibold sm:inline-block ${isActive ? 'text-brand-700' : 'text-ink-muted hover:text-ink'}`
+    `hidden px-3 py-2 text-sm font-semibold underline-offset-[6px] decoration-2 sm:inline-block ${isActive ? 'text-ink underline decoration-brand-600' : 'text-ink-muted hover:text-ink'}`
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -57,9 +57,7 @@ export default function Layout() {
         <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink">
             <Logo size={30} />
-            <span>
-              Olah<span className="text-brand-700">PDF</span>
-            </span>
+            <span>OlahPDF</span>
           </Link>
           <nav className="ml-4 flex items-center gap-1" aria-label="Main">
             <NavLink to="/" end className={navCls}>{t('nav.allTools')}</NavLink>

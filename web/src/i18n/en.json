@@ -11,11 +11,15 @@
   },
   "home": {
     "title": "PDF jobs, minus the hassle",
-    "subtitle": "Combine, split, shrink, convert and sign PDFs. Free, no sign-up, and most tools work right on your device.",
+    "subtitle": "Combine, split, shrink and sign PDFs, plus tools to compress video and turn MP4 into MP3. Most of them work right on your device.",
     "search": "Search tools, e.g. \"merge\" or \"word\"",
     "noResults": "No tool matches \"{{q}}\".",
     "clearSearch": "Clear search",
-    "filterLabel": "Tool category"
+    "filterLabel": "Tool category",
+    "stampRing": "NO ACCOUNT ✦ NO ADS ✦ NO WATERMARK ✦ ",
+    "stampCenter": "FREE",
+    "stampLabel": "Free, no account, no ads, and no watermark on your files.",
+    "toolCount": "{{count}} tools"
   },
   "cat": {
     "all": "All",
