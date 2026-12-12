@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/Icons'
 import {
-  customImageError, customPageError, DEFAULT_IMAGE_OPTS, fromPt, imageLayout, type ImagePageOptions, type LengthUnit, toPt,
+  customImageError, customPageError, DEFAULT_IMAGE_OPTS, fromPt, imageLayout, type ImagePageOptions, type LengthUnit, rotDims, toPt,
 } from '../lib/pdf/imageLayout'
 import type { NumberPosition, SplitMode, WatermarkOptions } from '../lib/pdf/ops'
 import { parseRanges } from '../lib/pdf/ranges'
@@ -155,7 +155,7 @@ function LayoutPreview({ value, files }: { value: ImagePageOptions; files: FileI
   if (!img) return null
   if (customPageError(value) || customImageError(value)) return null
   const unit = value.unit ?? 'cm'
-  const L = imageLayout(img.w * 0.75, img.h * 0.75, value)
+  const L = imageLayout(...rotDims(img.w * 0.75, img.h * 0.75, value.rotations?.[img.id]), value)
   const box = 112
   const s = box / Math.max(L.pw, L.ph)
   const W = L.pw * s
@@ -184,7 +184,10 @@ function LayoutPreview({ value, files }: { value: ImagePageOptions; files: FileI
 export function sheetPacks(files: FileItem[], o: ImagePageOptions): { group: FileItem[]; pack: SheetPack }[] {
   return imageGroups(files.filter((f) => f.kind !== 'image' || (f.imgW && f.imgH && !f.broken))).map((group) => ({
     group,
-    pack: packSheets(group.map((f) => ({ id: f.id, iw: f.imgW! * 0.75, ih: f.imgH! * 0.75 })), o),
+    pack: packSheets(group.map((f) => {
+      const [w, h] = rotDims(f.imgW! * 0.75, f.imgH! * 0.75, o.rotations?.[f.id])
+      return { id: f.id, iw: w, ih: h }
+    }), o),
   }))
 }
 

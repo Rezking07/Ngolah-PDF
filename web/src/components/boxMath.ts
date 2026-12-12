@@ -1,5 +1,5 @@
 /** Perhitungan geser, tarik ukuran, dan tempel garis bantu untuk editor letak (pt, dari kiri-atas). */
-import { toPt } from '../lib/pdf/imageLayout'
+import { fromPt, type LengthUnit, type Rotation, toPt } from '../lib/pdf/imageLayout'
 
 export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 export const CORNERS: Handle[] = ['nw', 'ne', 'se', 'sw']
@@ -90,4 +90,24 @@ export function keepOnPage(b: Box, pw: number, ph: number): Box {
   const kx = Math.min(b.w, KEEP_PT)
   const ky = Math.min(b.h, KEEP_PT)
   return { ...b, l: Math.min(pw - kx, Math.max(kx - b.w, b.l)), t: Math.min(ph - ky, Math.max(ky - b.h, b.t)) }
+}
+
+export const UNIT_LABEL: Record<LengthUnit, string> = { mm: 'mm', cm: 'cm', in: 'inci' }
+
+/** px layar per pt untuk tampilan "ukuran asli": CSS menganggap 1 inci = 96 px, 1 inci = 72 pt. */
+export const REAL_SCALE = 96 / 72
+
+export const roundUnit = (v: number, unit: LengthUnit) => {
+  const f = unit === 'mm' ? 1 : unit === 'cm' ? 10 : 100
+  return Math.round(v * f) / f
+}
+export const fmtLen = (pt: number, unit: LengthUnit) => String(roundUnit(fromPt(pt, unit), unit)).replace('.', ',')
+
+/**
+ * Perkiraan ketajaman cetak (dpi): jumlah piksel foto dibagi ukuran cetaknya dalam inci.
+ * Kotak w × h adalah ukuran setelah diputar, jadi pada 90°/270° lebar foto tercetak sepanjang tinggi kotak.
+ */
+export function printDpi(pxW: number, pxH: number, w: number, h: number, rot: Rotation = 0) {
+  const [fw, fh] = rot % 180 ? [h, w] : [w, h]
+  return Math.round(Math.min(pxW / (fw / 72), pxH / (fh / 72)))
 }

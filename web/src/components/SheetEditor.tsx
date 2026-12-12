@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_IMAGE_OPTS, fromPt, type ImagePageOptions, type LengthUnit, type SheetManual, toPt } from '../lib/pdf/imageLayout'
+import { DEFAULT_IMAGE_OPTS, fromPt, type ImagePageOptions, type LengthUnit, rotDims, type SheetManual, toPt, turn } from '../lib/pdf/imageLayout'
 import { DEFAULT_GAP_PT, drawOrder, freeSpot, rectToManual, type SheetRect } from '../lib/pdf/sheetLayout'
 import type { FileItem } from '../lib/types'
 import { NumberInput, sheetPacks } from '../tools/options'
-import { type Box, CORNERS, CURSOR, EDGES, type Handle, HANDLE_POS, keepOnPage, MIN_PT, resizeBox, SNAP_PX, snapBox } from './boxMath'
+import { type Box, CORNERS, CURSOR, EDGES, type Handle, HANDLE_POS, keepOnPage, MIN_PT, printDpi, REAL_SCALE, resizeBox, SNAP_PX, snapBox } from './boxMath'
+import { RealSizeNote, RealZoomToggle, RotateButtons, SizeBadge } from './EditorBits'
 import { Icon } from './Icons'
+import { RotImg } from './RotImg'
 
 const UNIT_LABEL: Record<LengthUnit, string> = { mm: 'mm', cm: 'cm', in: 'inci' }
 const round = (v: number, unit: LengthUnit) => {
@@ -67,6 +69,7 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
   const rect = P?.rects[sel]
   const page = rect?.page ?? 0
   const [lock, setLock] = useState(true)
+  const [real, setReal] = useState(false)
   const [guides, setGuides] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] })
   const urls = useObjectUrls(group)
   const drag = useRef<{ kind: 'move' | Handle; x: number; y: number; start: Box } | null>(null)
@@ -93,15 +96,17 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
 
   if (!P || !rect) return null
   const { pw, ph } = P
-  const s = Math.max(0.05, Math.min(avail.w / pw, avail.h / ph))
+  const s = real ? REAL_SCALE : Math.max(0.05, Math.min(avail.w / pw, avail.h / ph))
+  const px = (v: number) => `${v * s}px`
+  const rotOf = (id: string) => opts.rotations?.[id] ?? 0
   const onPage = drawOrder(group.filter((f) => P.rects[f.id].page === page), P.rects)
   const box: Box = { l: rect.l, t: rect.t, w: rect.w, h: rect.h }
 
   /** Bekukan letak semua foto kelompok ini, lalu terapkan perubahan untuk foto-foto yang diberikan. */
-  const commit = (changes: Record<string, SheetRect>) => {
+  const commit = (changes: Record<string, SheetRect>, extra: Partial<ImagePageOptions> = {}) => {
     const next: Record<string, SheetManual> = { ...(options.sheetLayouts ?? {}) }
     for (const f of group) next[f.id] = rectToManual(changes[f.id] ?? P.rects[f.id], pw, ph)
-    onChange({ ...options, sheetLayouts: next })
+    onChange({ ...options, ...extra, sheetLayouts: next })
   }
   /** Foto yang sedang diubah naik ke paling atas (seperti aplikasi desain). */
   const topZ = () => {
@@ -110,6 +115,15 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
     return rect.z > max ? rect.z : max + 1
   }
   const commitBox = (b: Box) => commit({ [sel]: { ...b, page: rect.page, z: topZ() } })
+
+  /** Putar 90°. Bila susunan sudah diatur sendiri, foto berputar di titik tengahnya; bila belum, lembar disusun ulang. */
+  const rotate = (dir: 1 | -1) => {
+    const rotations = { ...(options.rotations ?? {}), [sel]: turn(rotOf(sel), dir) }
+    if (!group.some((f) => options.sheetLayouts?.[f.id])) return onChange({ ...options, rotations })
+    const cx = box.l + box.w / 2
+    const cy = box.t + box.h / 2
+    commit({ [sel]: { l: cx - box.h / 2, t: cy - box.w / 2, w: box.h, h: box.w, page: rect.page, z: topZ() } }, { rotations })
+  }
 
   const select = (id: string) => setSel(id)
 
@@ -160,6 +174,9 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
     if (moves[e.key]) {
       e.preventDefault()
       commitBox({ ...box, l: box.l + moves[e.key][0], t: box.t + moves[e.key][1] })
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault()
+      rotate(e.shiftKey ? -1 : 1)
     } else if (e.key === '+' || e.key === '=' || e.key === '-') {
       e.preventDefault()
       const f = e.key === '-' ? 1 / 1.05 : 1.05
@@ -197,7 +214,9 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
   }
   const sameSizeAll = () => {
     // semua foto memakai ukuran foto ini, lalu disusun ulang otomatis
-    const natural = Math.abs(box.h / box.w - ((group.find((f) => f.id === sel)!.imgH ?? 1) / (group.find((f) => f.id === sel)!.imgW ?? 1))) < 0.01
+    const me = group.find((f) => f.id === sel)!
+    const [nw, nh] = rotDims(me.imgW ?? 1, me.imgH ?? 1, rotOf(sel))
+    const natural = Math.abs(box.h / box.w - nh / nw) < 0.01
     const next = { ...(options.sheetLayouts ?? {}) }
     for (const f of group) delete next[f.id]
     onChange({ ...options, imageSize: 'custom', imageW: num(box.w), imageH: natural ? null : num(box.h), sheetLayouts: next })
@@ -231,9 +250,9 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0 overflow-hidden bg-surface-sunken">
-          <div ref={stage} className="flex items-center justify-center p-6" style={{ height: Math.min(window.innerHeight * 0.62, 680, ph * s + 48 + (avail.w < 500 ? 0 : 160)) }}>
+          <div ref={stage} className="flex overflow-auto p-6" style={{ height: real ? Math.min(window.innerHeight * 0.62, 680) : Math.min(window.innerHeight * 0.62, 680, ph * s + 48 + (avail.w < 500 ? 0 : 160)) }}>
             <div
-              className="relative bg-white shadow-lift ring-1 ring-line-strong"
+              className="relative m-auto shrink-0 bg-white shadow-lift ring-1 ring-line-strong"
               style={{ width: pw * s, height: ph * s, touchAction: 'none' }}
               data-testid="sheet-page"
               onPointerMove={onPointerMove}
@@ -243,16 +262,12 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
               {m > 0 && (
                 <div className="pointer-events-none absolute border border-dashed border-line-strong" style={{ left: m * s, top: m * s, right: m * s, bottom: m * s }} />
               )}
-              {urls[sel] && (
-                <img src={urls[sel]} alt="" draggable={false} className="pointer-events-none absolute max-w-none opacity-25"
-                  style={{ left: box.l * s, top: box.t * s, width: box.w * s, height: box.h * s }} />
-              )}
+              {urls[sel] && <RotImg src={urls[sel]} rot={rotOf(sel)} {...box} x={px} y={px} className="pointer-events-none opacity-25" />}
               <div className="pointer-events-none absolute inset-0 overflow-hidden">
                 {onPage.map((f) => {
                   const r = P.rects[f.id]
                   return urls[f.id] ? (
-                    <img key={f.id} src={urls[f.id]} alt="" draggable={false} className="absolute max-w-none"
-                      style={{ left: r.l * s, top: r.t * s, width: r.w * s, height: r.h * s }} />
+                    <RotImg key={f.id} src={urls[f.id]} rot={rotOf(f.id)} {...r} x={px} y={px} />
                   ) : null
                 })}
               </div>
@@ -277,6 +292,7 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
                     onFocus={() => f.id !== sel && select(f.id)}
                     onKeyDown={onKeyDown}
                   >
+                    {active && <SizeBadge w={r.w} h={r.h} unit={unit} />}
                     {active && [...CORNERS, ...(lock ? [] : EDGES)].map((hd) => (
                       <span key={hd} data-handle={hd} onPointerDown={onPointerDown(f.id, hd)}
                         className="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-[3px] border-2 border-brand-600 bg-white shadow-card"
@@ -298,6 +314,8 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
         <div className="border-t border-line p-5 lg:border-l lg:border-t-0">
           <p className="mb-1 text-sm font-semibold">{t('layout.selected')}</p>
           <p className="mb-4 truncate text-sm text-ink-muted">{selected.name}</p>
+          <RealSizeNote w={box.w} h={box.h} unit={unit} dpi={printDpi(selected.imgW ?? 1, selected.imgH ?? 1, box.w, box.h, rotOf(sel))} />
+          <RotateButtons onRotate={rotate} />
           <fieldset className="mb-4">
             <legend className="label">{t('layout.size')}</legend>
             <div className="grid grid-cols-2 gap-2">
@@ -354,6 +372,7 @@ export default function SheetEditor({ files, startId, options, onChange, onClose
             <button type="button" className="btn-ghost !p-2" onClick={() => goPage(1)} disabled={page === P.pages - 1} aria-label={t('layout.nextSheet')}><Icon name="left" className="rotate-180" /></button>
           </div>
         )}
+        <RealZoomToggle on={real} onToggle={() => setReal((r) => !r)} />
         <button type="button" className="btn-primary ml-auto px-6" onClick={() => dialog.current?.close()}>{t('layout.done')}</button>
       </div>
     </dialog>

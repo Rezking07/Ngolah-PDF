@@ -72,3 +72,10 @@ Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Se
 - Hitungan geser/tarik/tempel dipindah ke `components/boxMath.ts` dan dipakai kedua editor.
 - Tes: unit 31/31; e2e browser 53/53 (7 foto → 1 lembar, ukuran 9,5 × 13,5 cm → 2 lembar, geser satu foto tidak menggeser yang lain, pindah ke lembar baru → PDF 3 halaman A4 berisi 4 + 2 + 1 foto, foto tepat 5 cm dari kiri dan atas diukur dengan PyMuPDF); e2e media 21/21.
 
+## 2026-12-12 · Putar foto + ukuran asli
+
+- Foto bisa **diputar 90°** (Putar kiri / Putar kanan, atau tombol R; Shift+R ke kiri) di kedua editor. Di PDF, foto diputar lewat matriks halaman (pdf-lib `rotate`), jadi tidak di-encode ulang dan kualitas tetap. Di mode 1 foto per halaman, orientasi "otomatis" ikut berubah; di mode lembar yang belum diatur sendiri, lembar disusun ulang; bila sudah diatur, foto berputar di titik tengahnya.
+- **Ukuran asli**: label ukuran (mis. "9 × 13,5 cm") di bawah foto terpilih; panel "Ukuran cetak" dengan **perkiraan ketajaman** (dpi = piksel foto ÷ ukuran cetak dalam inci; ≥250 tajam, 150–249 cukup, <150 kurang tajam + saran); tombol **Ukuran asli** menampilkan kertas seukuran sebenarnya di layar (1 inci = 96 px CSS; perkiraan, tiap layar berbeda) dan bisa digulir.
+- Kartu foto dan pratinjau panel ikut menampilkan putaran.
+- Tes: unit 35/35; e2e browser 60/60 (foto merah|biru diputar kanan → di PDF merah di atas, halaman tegak; A4 di mode ukuran asli = 793,7 px CSS; foto di lembar berputar di titik tengahnya dan terukur tepat di PDF); e2e media 21/21.
+

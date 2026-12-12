@@ -1,11 +1,12 @@
-import { customImageError, customPageError, imageLayout, type ImagePageOptions } from '../lib/pdf/imageLayout'
+import { customImageError, customPageError, imageLayout, type ImagePageOptions, rotDims } from '../lib/pdf/imageLayout'
 import { drawOrder, type SheetPack } from '../lib/pdf/sheetLayout'
 import type { FileItem } from '../lib/types'
+import { RotImg } from './RotImg'
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`
 
 /** Pratinjau lembar berisi beberapa foto; foto milik kartu ini diberi bingkai. */
-function SheetPreview({ item, packs }: { item: FileItem; packs: { group: FileItem[]; pack: SheetPack }[] }) {
+function SheetPreview({ item, packs, options }: { item: FileItem; packs: { group: FileItem[]; pack: SheetPack }[]; options: ImagePageOptions }) {
   const entry = packs.find((p) => p.pack.rects[item.id])
   if (!entry) return null
   const { pack: P, group } = entry
@@ -20,9 +21,8 @@ function SheetPreview({ item, packs }: { item: FileItem; packs: { group: FileIte
         const r = P.rects[f.id]
         const me = f.id === item.id
         return f.thumb ? (
-          <img key={f.id} src={f.thumb} alt="" draggable={false}
-            className={`absolute max-w-none ${me ? 'outline outline-2 outline-brand-600' : 'opacity-35'}`}
-            style={{ left: pct(r.l, P.pw), top: pct(r.t, P.ph), width: pct(r.w, P.pw), height: pct(r.h, P.ph) }} />
+          <RotImg key={f.id} src={f.thumb} rot={options.rotations?.[f.id]} {...r} x={(v) => pct(v, P.pw)} y={(v) => pct(v, P.ph)}
+            className={me ? 'outline outline-2 outline-brand-600' : 'opacity-35'} />
         ) : null
       })}
       {P.pages > 1 && (
@@ -36,24 +36,19 @@ function SheetPreview({ item, packs }: { item: FileItem; packs: { group: FileIte
 
 /** Pratinjau satu halaman hasil dari foto: kertas putih dengan foto di posisi akhirnya. */
 export function PagePreview({ item, options, packs }: { item: FileItem; options: ImagePageOptions; packs?: { group: FileItem[]; pack: SheetPack }[] | null }) {
-  if (packs && item.thumb && !customPageError(options) && !customImageError(options)) return <SheetPreview item={item} packs={packs} />
+  if (packs && item.thumb && !customPageError(options) && !customImageError(options)) return <SheetPreview item={item} packs={packs} options={options} />
   if (!item.thumb || !item.imgW || !item.imgH || customPageError(options) || customImageError(options)) {
     return item.thumb ? <img src={item.thumb} alt="" className="max-h-full max-w-full object-contain shadow-card" draggable={false} /> : null
   }
-  const L = imageLayout(item.imgW * 0.75, item.imgH * 0.75, options, options.layouts?.[item.id])
+  const rot = options.rotations?.[item.id]
+  const L = imageLayout(...rotDims(item.imgW * 0.75, item.imgH * 0.75, rot), options, options.layouts?.[item.id])
   const top = L.ph - L.y - L.h
   return (
     <div
       className="relative overflow-hidden bg-white shadow-card ring-1 ring-line"
       style={{ aspectRatio: `${L.pw} / ${L.ph}`, ...(L.pw >= L.ph ? { width: '100%' } : { height: '100%' }) }}
     >
-      <img
-        src={item.thumb}
-        alt=""
-        draggable={false}
-        className="absolute max-w-none"
-        style={{ left: pct(L.x, L.pw), top: pct(top, L.ph), width: pct(L.w, L.pw), height: pct(L.h, L.ph) }}
-      />
+      <RotImg src={item.thumb} rot={rot} l={L.x} t={top} w={L.w} h={L.h} x={(v) => pct(v, L.pw)} y={(v) => pct(v, L.ph)} />
     </div>
   )
 }

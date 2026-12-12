@@ -3,7 +3,7 @@ import type { ComponentType } from 'react'
 import type { IconName } from '../components/Icons'
 import { GB, SERVER_URL } from '../config'
 import { baseName, pdfBlob, readBytes } from '../lib/files'
-import { customImageError, customPageError, DEFAULT_IMAGE_OPTS, type ImagePageOptions } from '../lib/pdf/imageLayout'
+import { customImageError, customPageError, DEFAULT_IMAGE_OPTS, type ImagePageOptions, rotDims } from '../lib/pdf/imageLayout'
 import type { MergeInput, WatermarkOptions } from '../lib/pdf/ops'
 import { postFile } from '../lib/server'
 import type { Category, FileItem, FileKind, OutputFile, PageState, Placement, RunResult } from '../lib/types'
@@ -123,14 +123,14 @@ async function sheetInputs(files: FileItem[], options: ImagePageOptions): Promis
     const group: FileItem[] = []
     while (i < files.length && files[i].kind === 'image') group.push(files[i++])
     const sized = await Promise.all(group.map(async (f) => {
-      const [w, h] = await imageDims(f)
+      const [w, h] = rotDims(...(await imageDims(f)), options.rotations?.[f.id])
       return { id: f.id, iw: w * 0.75, ih: h * 0.75 }
     }))
     const P = packSheets(sized, options)
     for (let p = 0; p < P.pages; p++) {
       out.push({
         kind: 'sheet', pw: P.pw, ph: P.ph,
-        items: drawOrder(group.filter((f) => P.rects[f.id].page === p), P.rects).map((f) => ({ blob: f.file, ...P.rects[f.id] })),
+        items: drawOrder(group.filter((f) => P.rects[f.id].page === p), P.rects).map((f) => ({ blob: f.file, ...P.rects[f.id], rot: options.rotations?.[f.id] })),
       })
     }
   }
@@ -141,7 +141,7 @@ const mergeRun = async ({ files, options, onProgress }: RunContext<ImagePageOpti
   const { mergeInputs } = await ops()
   const inputs: MergeInput[] = options.multi
     ? await sheetInputs(files, options)
-    : files.map((f) => ({ kind: f.kind === 'image' ? 'image' : 'pdf', blob: f.file, layout: options.layouts?.[f.id] }))
+    : files.map((f) => ({ kind: f.kind === 'image' ? 'image' : 'pdf', blob: f.file, layout: options.layouts?.[f.id], rot: options.rotations?.[f.id] }))
   const bytes = await mergeInputs(inputs, options, (d, n) => onProgress(d / n))
   return one('olahpdf-gabungan.pdf', bytes, sumSize(files))
 }

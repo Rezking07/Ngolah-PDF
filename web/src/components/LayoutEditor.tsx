@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  DEFAULT_IMAGE_OPTS, fromPt, imageLayout, type ImagePageOptions, type LengthUnit, type ManualPlacement, toPlacement, toPt,
+  DEFAULT_IMAGE_OPTS, fromPt, imageLayout, type ImagePageOptions, type LengthUnit, type ManualPlacement, rotDims, toPlacement, toPt, turn,
 } from '../lib/pdf/imageLayout'
 import type { FileItem } from '../lib/types'
 import { NumberInput } from '../tools/options'
+import { RealSizeNote, RealZoomToggle, RotateButtons, SizeBadge } from './EditorBits'
 import { Icon } from './Icons'
-
-import { type Box, CORNERS, CURSOR, EDGES, type Handle, HANDLE_POS, keepOnPage, MIN_PT, resizeBox, SNAP_PX, snapBox } from './boxMath'
+import { RotImg } from './RotImg'
+import { type Box, CORNERS, CURSOR, EDGES, type Handle, HANDLE_POS, keepOnPage, MIN_PT, printDpi, REAL_SCALE, resizeBox, SNAP_PX, snapBox } from './boxMath'
 
 const UNIT_LABEL: Record<LengthUnit, string> = { mm: 'mm', cm: 'cm', in: 'inci' }
 const round = (v: number, unit: LengthUnit) => {
@@ -31,6 +32,7 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
   const opts = useMemo(() => ({ ...DEFAULT_IMAGE_OPTS, ...options }), [options])
   const unit = opts.unit ?? 'cm'
   const [lock, setLock] = useState(true)
+  const [real, setReal] = useState(false)
   const [guides, setGuides] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] })
 
   // ukuran tampilan foto penuh (bukan thumbnail) untuk editor
@@ -63,13 +65,14 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
     return () => ro.disconnect()
   }, [])
 
-  const iw = (item?.imgW ?? 1) * 0.75
-  const ih = (item?.imgH ?? 1) * 0.75
+  const rot = (item && opts.rotations?.[item.id]) || 0
+  const dims = (f: FileItem) => rotDims(f.imgW! * 0.75, f.imgH! * 0.75, opts.rotations?.[f.id])
+  const [iw, ih] = rotDims((item?.imgW ?? 1) * 0.75, (item?.imgH ?? 1) * 0.75, rot)
   const manual = item ? opts.layouts?.[item.id] ?? null : null
   const L = imageLayout(iw, ih, opts, manual)
   const { pw, ph } = L
   const m = opts.margin
-  const s = Math.max(0.05, Math.min(avail.w / pw, avail.h / ph))
+  const s = real ? REAL_SCALE : Math.max(0.05, Math.min(avail.w / pw, avail.h / ph))
   const box: Box = { l: L.x, t: ph - L.y - L.h, w: L.w, h: L.h }
 
   const setPlacement = useCallback((p: ManualPlacement | null, forId = item?.id) => {
@@ -81,6 +84,15 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
   }, [item?.id, onChange, options])
 
   const commitBox = (b: Box) => setPlacement({ cx: (b.l + b.w / 2) / pw, cy: (b.t + b.h / 2) / ph, wf: b.w / pw, ratio: b.h / b.w })
+
+  /** Putar 90°: kotak berputar di titik tengahnya (lebar dan tinggi bertukar). */
+  const rotate = (dir: 1 | -1) => {
+    if (!item) return
+    const rotations = { ...(options.rotations ?? {}), [item.id]: turn(rot, dir) }
+    const layouts = { ...(options.layouts ?? {}) }
+    if (manual) layouts[item.id] = { cx: manual.cx, cy: manual.cy, wf: box.h / pw, ratio: box.w / box.h }
+    onChange({ ...options, rotations, layouts })
+  }
 
   /* ---------- tempel otomatis ke tepi, margin, dan tengah ---------- */
   const snap = (b: Box, off: boolean) => {
@@ -128,6 +140,9 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
     if (moves[e.key]) {
       e.preventDefault()
       commitBox({ ...box, l: box.l + moves[e.key][0], t: box.t + moves[e.key][1] })
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault()
+      rotate(e.shiftKey ? -1 : 1)
     } else if (e.key === '+' || e.key === '=' || e.key === '-') {
       e.preventDefault()
       const f = e.key === '-' ? 1 / 1.05 : 1.05
@@ -140,11 +155,10 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
   /* ---------- tombol cepat ---------- */
   const fitPlacement = (f: FileItem) => {
     const o = { ...opts, imageSize: 'fit' as const, position: 'center' as const }
-    return toPlacement(imageLayout(f.imgW! * 0.75, f.imgH! * 0.75, o))
+    return toPlacement(imageLayout(...dims(f), o))
   }
   const coverPlacement = (f: FileItem): ManualPlacement => {
-    const w = f.imgW! * 0.75
-    const h = f.imgH! * 0.75
+    const [w, h] = dims(f)
     const P = imageLayout(w, h, opts)
     const k = Math.max(P.pw / w, P.ph / h)
     return { cx: 0.5, cy: 0.5, wf: (w * k) / P.pw, ratio: h / w }
@@ -153,7 +167,8 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
     const cur = toPlacement(L)
     const layouts = { ...(options.layouts ?? {}) }
     for (const f of images) {
-      const natural = f.imgH! / f.imgW!
+      const [fw, fh] = dims(f)
+      const natural = fh / fw
       const stretched = Math.abs(cur.ratio - ih / iw) > 0.01
       layouts[f.id] = { ...cur, ratio: stretched ? cur.ratio : natural }
     }
@@ -180,6 +195,7 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
   }
 
   if (!item) return null
+  const px = (v: number) => `${v * s}px`
   const go = (d: number) => setId(images[(index + d + images.length) % images.length].id)
 
   return (
@@ -199,9 +215,9 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
       <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem]">
         {/* panggung */}
         <div className="min-w-0 overflow-hidden bg-surface-sunken">
-          <div ref={stage} className="flex items-center justify-center p-6" style={{ height: Math.min(window.innerHeight * 0.62, 680, ph * s + 48 + (avail.w < 500 ? 0 : 160)) }}>
+          <div ref={stage} className="flex overflow-auto p-6" style={{ height: real ? Math.min(window.innerHeight * 0.62, 680) : Math.min(window.innerHeight * 0.62, 680, ph * s + 48 + (avail.w < 500 ? 0 : 160)) }}>
             <div
-              className="relative bg-white shadow-lift ring-1 ring-line-strong"
+              className="relative m-auto shrink-0 bg-white shadow-lift ring-1 ring-line-strong"
               style={{ width: pw * s, height: ph * s, touchAction: 'none' }}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -212,15 +228,9 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
                 <div className="pointer-events-none absolute border border-dashed border-line-strong" style={{ left: m * s, top: m * s, right: m * s, bottom: m * s }} />
               )}
               {/* foto (bagian di luar kertas tampak samar, seperti di aplikasi desain) */}
-              {src && (
-                <img src={src} alt="" draggable={false} className="pointer-events-none absolute max-w-none opacity-25"
-                  style={{ left: box.l * s, top: box.t * s, width: box.w * s, height: box.h * s }} />
-              )}
+              {src && <RotImg src={src} rot={rot} {...box} x={px} y={px} className="pointer-events-none opacity-25" />}
               <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                {src && (
-                  <img src={src} alt="" draggable={false} className="absolute max-w-none"
-                    style={{ left: box.l * s, top: box.t * s, width: box.w * s, height: box.h * s }} />
-                )}
+                {src && <RotImg src={src} rot={rot} {...box} x={px} y={px} />}
               </div>
               {/* garis bantu tempel */}
               {guides.v.map((x) => <div key={`v${x}`} className="pointer-events-none absolute inset-y-0 w-px bg-cat-media" style={{ left: x * s }} />)}
@@ -238,6 +248,7 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
                 onPointerDown={onPointerDown('move')}
                 onKeyDown={onKeyDown}
               >
+                <SizeBadge w={box.w} h={box.h} unit={unit} />
                 {[...CORNERS, ...(lock ? [] : EDGES)].map((hd) => (
                   <span
                     key={hd}
@@ -264,6 +275,8 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
 
         {/* panel samping */}
         <div className="border-t border-line p-5 lg:border-l lg:border-t-0">
+          <RealSizeNote w={box.w} h={box.h} unit={unit} dpi={printDpi(item.imgW!, item.imgH!, box.w, box.h, rot)} />
+          <RotateButtons onRotate={rotate} />
           <p className="mb-4 text-sm text-ink-muted">
             {t('layout.page')} <span className="whitespace-nowrap font-semibold text-ink">{String(num(pw)).replace('.', ',')} × {String(num(ph)).replace('.', ',')} {UNIT_LABEL[unit]}</span>
           </p>
@@ -332,6 +345,7 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
             </div>
           </div>
         )}
+        <RealZoomToggle on={real} onToggle={() => setReal((r) => !r)} />
         <button type="button" className="btn-primary ml-auto px-6" onClick={() => dialog.current?.close()}>{t('layout.done')}</button>
       </div>
     </dialog>

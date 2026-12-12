@@ -413,8 +413,8 @@
   "layout": {
     "title": "Atur letak foto",
     "close": "Tutup editor",
-    "photoHandle": "Foto. Geser dengan mouse atau tombol panah; + dan − untuk mengubah ukuran.",
-    "help": "Geser foto untuk memindahkan. Tarik kotak di sudut untuk mengubah ukuran. Tahan Shift untuk mengubah lebar dan tinggi secara bebas, tahan Alt supaya tidak menempel ke garis bantu. Bagian foto di luar kertas tidak ikut tercetak.",
+    "photoHandle": "Foto. Geser dengan mouse atau tombol panah; + dan − untuk mengubah ukuran; R untuk memutar.",
+    "help": "Geser foto untuk memindahkan. Tarik kotak di sudut untuk mengubah ukuran. Tahan Shift untuk mengubah lebar dan tinggi secara bebas, tahan Alt supaya tidak menempel ke garis bantu. Bagian foto di luar kertas tidak ikut tercetak. Tekan R untuk memutar (Shift+R ke kiri).",
     "page": "Kertas",
     "size": "Ukuran foto",
     "lock": "Kunci rasio foto",
@@ -435,7 +435,7 @@
     "resetAll": "Kembalikan semua ke pengaturan",
     "sheetTitle": "Atur lembar",
     "sheetSub": "{{photos}} foto di {{sheets}} lembar",
-    "sheetHelp": "Klik foto untuk memilihnya, lalu geser atau tarik kotak di sudut untuk mengubah ukuran. Foto menempel ke tepi kertas dan foto lain; tahan Alt supaya tidak menempel, tahan Shift untuk mengubah lebar dan tinggi secara bebas.",
+    "sheetHelp": "Klik foto untuk memilihnya, lalu geser atau tarik kotak di sudut untuk mengubah ukuran. Foto menempel ke tepi kertas dan foto lain; tahan Alt supaya tidak menempel, tahan Shift untuk mengubah lebar dan tinggi secara bebas. Tekan R untuk memutar (Shift+R ke kiri).",
     "selected": "Foto terpilih",
     "toPrevSheet": "Lembar sebelumnya",
     "toNextSheet": "Lembar berikutnya",
@@ -445,6 +445,17 @@
     "prevSheet": "Lembar sebelumnya",
     "nextSheet": "Lembar berikutnya",
     "sheetCounter": "Lembar {{n}} dari {{total}}",
-    "sheetManualNote": "Susunan lembar sudah Anda atur sendiri di editor. Foto baru akan mengisi tempat yang masih kosong."
+    "sheetManualNote": "Susunan lembar sudah Anda atur sendiri di editor. Foto baru akan mengisi tempat yang masih kosong.",
+    "realSize": "Ukuran cetak",
+    "sharpness": "Ketajaman",
+    "dpi_good": "tajam",
+    "dpi_ok": "cukup",
+    "dpi_low": "kurang tajam",
+    "dpiLowHint": "Fotonya kecil untuk ukuran ini, hasil cetak bisa terlihat pecah. Perkecil foto atau pakai foto yang lebih besar.",
+    "rotLeft": "Putar kiri",
+    "rotRight": "Putar kanan",
+    "realZoom": "Ukuran asli",
+    "fitZoom": "Muat di layar",
+    "realZoomHint": "Tampilkan kertas seukuran aslinya di layar (perkiraan; tiap layar sedikit berbeda). Cocokkan dengan penggaris."
   }
 }

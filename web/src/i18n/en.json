@@ -413,8 +413,8 @@
   "layout": {
     "title": "Arrange photo",
     "close": "Close editor",
-    "photoHandle": "Photo. Move it with the mouse or arrow keys; + and − change its size.",
-    "help": "Drag the photo to move it. Drag a corner square to resize. Hold Shift to change width and height freely, hold Alt to stop it snapping to the guides. Any part of the photo outside the paper is not printed.",
+    "photoHandle": "Photo. Move it with the mouse or arrow keys; + and − change its size; R to rotate.",
+    "help": "Drag the photo to move it. Drag a corner square to resize. Hold Shift to change width and height freely, hold Alt to stop it snapping to the guides. Any part of the photo outside the paper is not printed. Press R to rotate (Shift+R to the left).",
     "page": "Paper",
     "size": "Photo size",
     "lock": "Lock photo proportions",
@@ -435,7 +435,7 @@
     "resetAll": "Reset all to settings",
     "sheetTitle": "Arrange sheet",
     "sheetSub": "{{photos}} photo(s) on {{sheets}} sheet(s)",
-    "sheetHelp": "Click a photo to select it, then drag it or pull a corner square to resize. Photos snap to the paper edges and to each other; hold Alt to stop snapping, hold Shift to change width and height freely.",
+    "sheetHelp": "Click a photo to select it, then drag it or pull a corner square to resize. Photos snap to the paper edges and to each other; hold Alt to stop snapping, hold Shift to change width and height freely. Press R to rotate (Shift+R to the left).",
     "selected": "Selected photo",
     "toPrevSheet": "Previous sheet",
     "toNextSheet": "Next sheet",
@@ -445,6 +445,17 @@
     "prevSheet": "Previous sheet",
     "nextSheet": "Next sheet",
     "sheetCounter": "Sheet {{n}} of {{total}}",
-    "sheetManualNote": "You have arranged the sheets yourself in the editor. New photos fill the space that is still free."
+    "sheetManualNote": "You have arranged the sheets yourself in the editor. New photos fill the space that is still free.",
+    "realSize": "Print size",
+    "sharpness": "Sharpness",
+    "dpi_good": "sharp",
+    "dpi_ok": "fair",
+    "dpi_low": "not sharp",
+    "dpiLowHint": "The photo is small for this size, so the print may look pixelated. Make it smaller or use a bigger photo.",
+    "rotLeft": "Rotate left",
+    "rotRight": "Rotate right",
+    "realZoom": "Actual size",
+    "fitZoom": "Fit to screen",
+    "realZoomHint": "Show the paper at its real size on screen (approximate; every screen is a little different). Check it with a ruler."
   }
 }

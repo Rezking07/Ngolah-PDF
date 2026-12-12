@@ -61,7 +61,7 @@ cd server && .venv/bin/uvicorn app:app --port 7860
 
 | Perintah | Isi |
 | --- | --- |
-| `cd web && npm test` | 31 unit test operasi PDF (gabung, pisah, rotasi, watermark, nomor, kunci, koordinat halaman berotasi, kompres gambar PDF, tata letak foto, ukuran kertas custom, letak manual dari editor, banyak foto per lembar) |
+| `cd web && npm test` | 35 unit test operasi PDF (gabung, pisah, rotasi, watermark, nomor, kunci, koordinat halaman berotasi, kompres gambar PDF, tata letak foto, ukuran kertas custom, letak manual dari editor, banyak foto per lembar, putar foto & perkiraan dpi) |
 | `cd web && npm run e2e` | 40 pemeriksaan end-to-end di Chromium (butuh `npx vite preview --port 4173` berjalan) |
 | `cd web && npm run e2e:media` | 21 pemeriksaan kompres PDF di browser, kecilkan video, dan MP4 ke MP3 (butuh `ffmpeg`/`ffprobe` untuk membuat video uji) |
 | `cd web && npm run e2e:server` | 8 pemeriksaan alat server lewat browser (butuh server lokal + build dengan `VITE_SERVER_URL`) |

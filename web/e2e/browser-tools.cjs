@@ -256,6 +256,52 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
       Math.abs(bbox[0] - 2 * cmPt) < 1 && Math.abs(bbox[1] - 3 * cmPt) < 1 && Math.abs(bbox[2] - bbox[0] - 8 * cmPt) < 1, bbox.join(','))
   }
 
+  // ---- Putar foto + ukuran asli
+  {
+    const cp = require('child_process')
+    const py = __dirname + '/../../server/.venv/bin/python'
+    // foto 400 × 200: kiri merah, kanan biru (arah putaran bisa diperiksa)
+    const rb = TMP + 'merah-biru.jpg'
+    cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=red:s=200x200', '-f', 'lavfi', '-i', 'color=blue:s=200x200',
+      '-filter_complex', 'hstack', '-frames:v', '1', rb])
+    await open('jpg-to-pdf', [])
+    await page.locator('input[type=file]').first().setInputFiles([rb])
+    await page.getByRole('button', { name: 'Atur letak' }).first().click()
+    const dlg = page.getByRole('dialog')
+    const photo = dlg.getByTestId('layout-photo')
+    await photo.waitFor()
+    ok('putar: label ukuran asli tampil di foto', /cm$/.test(await dlg.getByTestId('size-badge').innerText()), await dlg.getByTestId('size-badge').innerText())
+    const real = await dlg.getByTestId('real-size').innerText()
+    ok('putar: ukuran cetak & perkiraan ketajaman tampil', /Ukuran cetak/.test(real) && /dpi/.test(real), real.replace(/\n/g, ' / '))
+    await dlg.getByRole('button', { name: 'Putar kanan' }).click()
+    const v = await photo.getAttribute('aria-valuetext')
+    const [w, h] = v.split(' × ').map((x) => parseFloat(x.replace(',', '.')))
+    ok('putar: foto landscape jadi tegak setelah diputar', h > w, v)
+    await dlg.getByRole('button', { name: 'Ukuran asli' }).click()
+    const pw = await dlg.locator('div.shadow-lift.bg-white').first().evaluate((el) => el.getBoundingClientRect().width)
+    ok('ukuran asli: kertas A4 ditampilkan ±21 cm (794 px CSS)', Math.abs(pw - 595.28 * 96 / 72) < 2, pw.toFixed(1))
+    await page.screenshot({ path: OUT + 'S16-rotate-real-size.png' })
+    await dlg.getByRole('button', { name: 'Selesai' }).click()
+    dl = await (async () => { await runBtn().click(); await page.waitForSelector('text=Selesai!'); return download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click()) })()
+    fs.writeFileSync(TMP + 'putar.pdf', dl.bytes)
+    // warna di atas dan bawah foto pada PDF: putar kanan = sisi kiri (merah) naik ke atas
+    const out = cp.execFileSync(py, ['-c', `
+import sys,pymupdf
+p=pymupdf.open(sys.argv[1])[0]
+b=p.get_image_info()[0]["bbox"]
+pix=p.get_pixmap(dpi=36)
+k=36/72
+def c(x,y):
+  r,g,bl=pix.pixel(int(x*k),int(y*k))[:3]
+  return "merah" if r>g+80 and r>bl+80 else "biru" if bl>r+80 else "lain"
+cx=(b[0]+b[2])/2
+print(c(cx,b[1]+(b[3]-b[1])*0.2), c(cx,b[1]+(b[3]-b[1])*0.8), round(p.rect.width), round(p.rect.height), round(b[2]-b[0]), round(b[3]-b[1]))
+`, TMP + 'putar.pdf']).toString().trim()
+    const [top, bottom, PW, PH, IW, IH] = out.split(' ')
+    ok('putar: PDF diputar searah jarum jam (merah di atas, biru di bawah)', top === 'merah' && bottom === 'biru', out)
+    ok('putar: halaman & foto tegak di PDF', +PH > +PW && +IH > +IW, out)
+  }
+
   // ---- Banyak foto per lembar (HVS), lembar ditambah otomatis
   {
     fs.mkdirSync(TMP + 'lembar', { recursive: true })
@@ -294,6 +340,10 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
     await dlg.getByTestId('sheet-photo').nth(0).focus()
     await dlg.getByLabel('Dari kiri (cm)').fill('5')
     await dlg.getByLabel('Dari atas (cm)').fill('5')
+    // putar foto itu: berputar di titik tengahnya (9,5 × 13,5 → 13,5 × 9,5)
+    await dlg.getByRole('button', { name: 'Putar kanan' }).click()
+    ok('lembar: foto diputar di titik tengahnya', (await dlg.getByLabel('Dari kiri (cm)').inputValue()) === '3' && (await dlg.getByLabel('Dari atas (cm)').inputValue()) === '7',
+      `${await dlg.getByLabel('Dari kiri (cm)').inputValue()}, ${await dlg.getByLabel('Dari atas (cm)').inputValue()}`)
     await page.screenshot({ path: OUT + 'S15-sheet-editor.png' })
     // pindahkan foto terakhir lembar 2 ke lembar baru → 3 lembar
     await dlg.getByRole('button', { name: 'Lembar berikutnya' }).last().click()
@@ -309,8 +359,9 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
     ok('lembar: PDF 3 halaman A4 berisi 4 + 2 + 1 foto',
       info.length === 3 && info.every((p) => Math.abs(p.w - 595.3) < 1 && Math.abs(p.h - 841.9) < 1) && info.map((p) => p.img.length).join() === '4,2,1',
       info.map((p) => p.img.length).join())
-    const first = info[0].img.find((b) => Math.abs(b[0] - 5 * cmPt) < 1 && Math.abs(b[1] - 5 * cmPt) < 1)
-    ok('lembar: foto pertama tepat 5 cm dari kiri dan atas, lebar 9,5 cm', !!first && Math.abs(first[2] - first[0] - 9.5 * cmPt) < 1, JSON.stringify(info[0].img))
+    const first = info[0].img.find((b) => Math.abs(b[0] - 3 * cmPt) < 1 && Math.abs(b[1] - 7 * cmPt) < 1)
+    ok('lembar: foto yang diputar tepat 3 cm dari kiri, 7 cm dari atas, 13,5 × 9,5 cm',
+      !!first && Math.abs(first[2] - first[0] - 13.5 * cmPt) < 1 && Math.abs(first[3] - first[1] - 9.5 * cmPt) < 1, JSON.stringify(info[0].img))
   }
 
   // ---- Alat server tanpa server

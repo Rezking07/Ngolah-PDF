@@ -48,7 +48,18 @@ export interface ImagePageOptions {
   gap?: number
   /** letak manual di mode lembar (kunci = id file) */
   sheetLayouts?: Record<string, SheetManual>
+  /** putaran foto searah jarum jam (kunci = id file) */
+  rotations?: Record<string, Rotation>
 }
+
+/** Putaran foto searah jarum jam, kelipatan 90°. */
+export type Rotation = 0 | 90 | 180 | 270
+
+/** Ukuran foto setelah diputar (lebar dan tinggi bertukar pada 90° dan 270°). */
+export const rotDims = (w: number, h: number, rot: Rotation = 0): [number, number] => (rot % 180 ? [h, w] : [w, h])
+
+/** Putar 90° ke kanan (dir = 1) atau ke kiri (dir = -1). */
+export const turn = (rot: Rotation = 0, dir: 1 | -1): Rotation => (((rot + dir * 90) % 360 + 360) % 360) as Rotation
 
 /** Letak manual di mode lembar: ManualPlacement + nomor lembar (0 = pertama) dalam kelompok fotonya. */
 export interface SheetManual extends ManualPlacement {

@@ -61,3 +61,4 @@ Ukuran kertas custom untuk halaman foto (mm/cm/inci + F4/Legal/A5),convert,shoul
 Ukuran & posisi foto di halaman (pas / persen / ukuran tertentu),convert,should,no,yes,"mis. pas foto 3 × 4 cm di kiri atas; pratinjau langsung di panel"
 Editor letak foto: geser & tarik ukuran dengan garis bantu (seperti aplikasi desain),convert,should,no,yes,"pratinjau di kartu, input angka, terapkan ke semua"
 Banyak foto per lembar (HVS) + lembar otomatis + editor lembar,convert,should,no,yes,"jarak antar foto, pindah lembar, foto yang diubah di atas"
+Putar foto 90° + ukuran asli (label cm / perkiraan dpi / tampilan 100%),convert,should,no,yes,"putar tanpa encode ulang"

@@ -9,6 +9,7 @@ import {
   PDFDocument,
   PDFName,
   type PDFFont,
+  type PDFImage,
   type PDFPage,
   rgb,
   StandardFonts,
@@ -171,13 +172,24 @@ async function prepareImage(file: Blob): Promise<{ type: 'jpg' | 'png'; bytes: U
   return { type: isJpeg ? 'jpg' : 'png', bytes: new Uint8Array(await blob.arrayBuffer()) }
 }
 
-export async function addImagePage(doc: PDFDocument, file: Blob, opts: ImagePageOptions, manual?: ManualPlacement | null) {
+/**
+ * Gambar foto yang diputar searah jarum jam `rot` derajat sehingga mengisi kotak X, Y, W, H (koordinat PDF, dari kiri-bawah).
+ * pdf-lib memutar berlawanan jarum jam di sekitar titik (x, y), jadi titik itu digeser ke sudut yang tepat. Tanpa encode ulang.
+ */
+function drawRotated(page: PDFPage, img: PDFImage, X: number, Y: number, W: number, H: number, rot: Rotation) {
+  if (rot === 90) page.drawImage(img, { x: X, y: Y + H, width: H, height: W, rotate: degrees(-90) })
+  else if (rot === 180) page.drawImage(img, { x: X + W, y: Y + H, width: W, height: H, rotate: degrees(180) })
+  else if (rot === 270) page.drawImage(img, { x: X + W, y: Y, width: H, height: W, rotate: degrees(90) })
+  else page.drawImage(img, { x: X, y: Y, width: W, height: H })
+}
+
+export async function addImagePage(doc: PDFDocument, file: Blob, opts: ImagePageOptions, manual?: ManualPlacement | null, rot: Rotation = 0) {
   const prepared = await prepareImage(file)
   const img = prepared.type === 'jpg' ? await doc.embedJpg(prepared.bytes) : await doc.embedPng(prepared.bytes)
   // 1 px gambar = 0.75 pt (96 dpi)
-  const { pw, ph, x, y, w, h } = imageLayout(img.width * 0.75, img.height * 0.75, opts, manual)
+  const { pw, ph, x, y, w, h } = imageLayout(...rotDims(img.width * 0.75, img.height * 0.75, rot), opts, manual)
   const page = doc.addPage([pw, ph])
-  page.drawImage(img, { x, y, width: w, height: h })
+  drawRotated(page, img, x, y, w, h, rot)
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,13 +202,14 @@ export type MergeInput =
     blob: Blob
     /** letak foto manual dari editor (khusus gambar) */
     layout?: ManualPlacement | null
+    rot?: Rotation
   }
   | {
     /** satu lembar berisi beberapa foto; kotak dalam pt dari kiri-atas */
     kind: 'sheet'
     pw: number
     ph: number
-    items: { blob: Blob; l: number; t: number; w: number; h: number }[]
+    items: { blob: Blob; l: number; t: number; w: number; h: number; rot?: Rotation }[]
   }
 
 async function addSheetPage(doc: PDFDocument, sheet: Extract<MergeInput, { kind: 'sheet' }>) {
@@ -204,7 +217,7 @@ async function addSheetPage(doc: PDFDocument, sheet: Extract<MergeInput, { kind:
   for (const it of sheet.items) {
     const prepared = await prepareImage(it.blob)
     const img = prepared.type === 'jpg' ? await doc.embedJpg(prepared.bytes) : await doc.embedPng(prepared.bytes)
-    page.drawImage(img, { x: it.l, y: sheet.ph - it.t - it.h, width: it.w, height: it.h })
+    drawRotated(page, img, it.l, sheet.ph - it.t - it.h, it.w, it.h, it.rot ?? 0)
   }
 }
 
@@ -223,7 +236,7 @@ export async function mergeInputs(
       const pages = await out.copyPages(src, src.getPageIndices())
       pages.forEach((p) => out.addPage(p))
     } else {
-      await addImagePage(out, it.blob, imageOpts, it.layout)
+      await addImagePage(out, it.blob, imageOpts, it.layout, it.rot)
     }
     onProgress?.(i + 1, inputs.length)
   }
@@ -235,7 +248,7 @@ export async function mergeInputs(
 /* ------------------------------------------------------------------ */
 
 export { parseRanges } from './ranges'
-import { DEFAULT_IMAGE_OPTS, imageLayout, type ImagePageOptions, type ManualPlacement } from './imageLayout'
+import { DEFAULT_IMAGE_OPTS, imageLayout, type ImagePageOptions, type ManualPlacement, rotDims, type Rotation } from './imageLayout'
 import { parseRanges } from './ranges'
 
 export async function extractPages(src: PDFDocument, pages1: number[]): Promise<Uint8Array> {
