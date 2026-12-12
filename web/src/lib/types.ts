@@ -10,6 +10,9 @@ export interface FileItem {
   /** diisi setelah dibaca: jumlah halaman PDF */
   pageCount?: number
   encrypted?: boolean
+  /** ukuran asli gambar (px, sudah mengikuti orientasi EXIF) */
+  imgW?: number
+  imgH?: number
   /** durasi video (detik) */
   duration?: number
   broken?: boolean

@@ -400,5 +400,29 @@
     "noAudio": "This video has no sound, so there is nothing to convert to MP3.",
     "noEncoder": "This browser cannot process video yet. Try the latest Chrome or Edge.",
     "format": "This video format cannot be read. Try another MP4 file."
+  },
+  "layout": {
+    "title": "Arrange photo",
+    "close": "Close editor",
+    "photoHandle": "Photo. Move it with the mouse or arrow keys; + and − change its size.",
+    "help": "Drag the photo to move it. Drag a corner square to resize. Hold Shift to change width and height freely, hold Alt to stop it snapping to the guides. Any part of the photo outside the paper is not printed.",
+    "page": "Paper",
+    "size": "Photo size",
+    "lock": "Lock photo proportions",
+    "position": "Position",
+    "fromLeft": "From left",
+    "fromTop": "From top",
+    "center": "Center",
+    "fit": "Fit inside margins",
+    "cover": "Fill the paper (cropped)",
+    "reset": "Back to settings",
+    "applyAll": "Apply to all {{count}} photos",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "counter": "Photo {{n}} of {{total}}",
+    "done": "Done",
+    "edit": "Arrange",
+    "manualNote": "{{count}} photo(s) use a position you set in the editor; the photo size settings below do not apply to them.",
+    "resetAll": "Reset all to settings"
   }
 }

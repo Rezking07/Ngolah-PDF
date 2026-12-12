@@ -96,7 +96,7 @@ export function Note({ children }: { children: ReactNode }) {
 /* ---------- gambar ---------- */
 
 /** Input angka yang menerima koma maupun titik desimal (mis. "21,5"). */
-function NumberInput({ id, value, onChange, label, placeholder }: { id?: string; value: number | null | undefined; onChange: (v: number | null) => void; label: string; placeholder?: string }) {
+export function NumberInput({ id, value, onChange, label, placeholder }: { id?: string; value: number | null | undefined; onChange: (v: number | null) => void; label: string; placeholder?: string }) {
   const [text, setText] = useState(value == null ? '' : String(value).replace('.', ','))
   const [last, setLast] = useState(value)
   if (value !== last) {
@@ -216,6 +216,14 @@ export function ImageOptionsPanel({ value, onChange, heading, files }: OptionsPr
   return (
     <div>
       {heading && <p className="mb-4 text-[13px] font-semibold text-ink-muted">{t('opt.imagesHeading')}</p>}
+      {Object.keys(v.layouts ?? {}).length > 0 && (
+        <div className="mb-5 rounded-control bg-brand-50 p-3 text-xs text-ink-muted">
+          <p>{t('layout.manualNote', { count: Object.keys(v.layouts ?? {}).length })}</p>
+          <button type="button" className="mt-1.5 font-semibold text-brand-700 underline underline-offset-2" onClick={() => set({ layouts: {} })}>
+            {t('layout.resetAll')}
+          </button>
+        </div>
+      )}
       <LayoutPreview value={v} files={files} />
       <Select label={t('opt.pageSize')} value={v.pageSize} onChange={(pageSize) => set({ pageSize })}
         options={[

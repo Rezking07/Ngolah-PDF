@@ -56,3 +56,11 @@ Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Se
 - Panel pengaturan: pratinjau kecil halaman + kotak foto dengan ukuran sebenarnya, input angka menerima koma ("21,5"), ganti satuan mempertahankan ukuran fisik, validasi (2–200 cm, margin terlalu besar) menonaktifkan tombol dengan pesan jelas.
 - Halaman PDF yang digabung tidak diubah; aturan hanya untuk halaman dari foto.
 - Tes: unit 23/23; e2e 40/40 (kertas 10 × 15 cm → 283,5 × 425,2 pt; pas foto 3 × 4 cm tepat di kiri atas, diukur dengan PyMuPDF). Sekalian memperbaiki race di skrip e2e saat berpindah antar-alat.
+
+## 2026-12-12 · Editor letak foto: pratinjau, geser & tarik seperti aplikasi desain
+
+- Kartu foto di daftar file sekarang menampilkan halaman PDF jadinya (kertas putih + letak foto), bukan sekadar thumbnail.
+- Tombol **Atur letak** membuka editor (`web/src/components/LayoutEditor.tsx`): geser foto untuk memindahkan, tarik kotak di sudut untuk mengubah ukuran (rasio terkunci; Shift = bebas), pegangan sisi, garis bantu yang menempel ke tepi/margin/tengah (Alt = tanpa tempel), tombol panah geser 1 mm (Shift 10 mm), +/− skala 5%. Panel samping: lebar/tinggi/posisi dalam angka, Tengahkan, Pas di dalam margin, Penuhi kertas, Kembali ke pengaturan, Terapkan ke semua foto. Bagian foto di luar kertas tampak samar dan tidak tercetak; sedikitnya 1 cm foto tetap di atas kertas supaya tidak hilang.
+- Letak disimpan sebagai pecahan halaman (`ManualPlacement`), jadi tetap benar walau ukuran kertas diganti.
+- Tes: unit 24/24; e2e browser 45/45 (tarik sudut mengubah ukuran; foto 8 cm, 2 cm dari kiri, 3 cm dari atas diukur tepat dengan PyMuPDF; editor muat di layar HP); e2e media 21/21.
+

@@ -400,5 +400,29 @@
     "noAudio": "Video ini tidak punya suara, jadi tidak ada yang bisa diubah ke MP3.",
     "noEncoder": "Browser ini belum bisa mengolah video. Coba pakai Chrome atau Edge versi terbaru.",
     "format": "Format video ini belum bisa dibaca. Coba file MP4 lain."
+  },
+  "layout": {
+    "title": "Atur letak foto",
+    "close": "Tutup editor",
+    "photoHandle": "Foto. Geser dengan mouse atau tombol panah; + dan − untuk mengubah ukuran.",
+    "help": "Geser foto untuk memindahkan. Tarik kotak di sudut untuk mengubah ukuran. Tahan Shift untuk mengubah lebar dan tinggi secara bebas, tahan Alt supaya tidak menempel ke garis bantu. Bagian foto di luar kertas tidak ikut tercetak.",
+    "page": "Kertas",
+    "size": "Ukuran foto",
+    "lock": "Kunci rasio foto",
+    "position": "Posisi",
+    "fromLeft": "Dari kiri",
+    "fromTop": "Dari atas",
+    "center": "Tengahkan",
+    "fit": "Pas di dalam margin",
+    "cover": "Penuhi kertas (dipotong)",
+    "reset": "Kembali ke pengaturan",
+    "applyAll": "Terapkan ke semua {{count}} foto",
+    "prev": "Foto sebelumnya",
+    "next": "Foto berikutnya",
+    "counter": "Foto {{n}} dari {{total}}",
+    "done": "Selesai",
+    "edit": "Atur letak",
+    "manualNote": "{{count}} foto memakai letak yang Anda atur sendiri di editor, jadi pengaturan ukuran foto di bawah tidak berlaku untuk foto itu.",
+    "resetAll": "Kembalikan semua ke pengaturan"
   }
 }

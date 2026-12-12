@@ -48,22 +48,24 @@ export function canvasToBlob(canvas: HTMLCanvasElement, type = 'image/jpeg', qua
   )
 }
 
-async function imageThumb(file: File, size = 240): Promise<string> {
+async function imageThumb(file: File, size = 240): Promise<{ url: string; w: number; h: number }> {
   const bmp = await createImageBitmap(file)
   const s = Math.min(1, size / Math.max(bmp.width, bmp.height))
   const c = document.createElement('canvas')
   c.width = Math.max(1, Math.round(bmp.width * s))
   c.height = Math.max(1, Math.round(bmp.height * s))
   c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+  const dims = { w: bmp.width, h: bmp.height }
   bmp.close()
-  return c.toDataURL('image/jpeg', 0.8)
+  return { url: c.toDataURL('image/jpeg', 0.8), ...dims }
 }
 
 /** Baca info file: jumlah halaman, status terkunci, thumbnail. */
 export async function inspectFile(item: FileItem): Promise<Partial<FileItem>> {
   if (item.kind === 'image') {
     try {
-      return { thumb: await imageThumb(item.file), pageCount: 1 }
+      const t = await imageThumb(item.file)
+      return { thumb: t.url, imgW: t.w, imgH: t.h, pageCount: 1 }
     } catch {
       return { broken: true }
     }

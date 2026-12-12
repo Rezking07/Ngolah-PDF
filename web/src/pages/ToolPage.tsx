@@ -4,7 +4,9 @@ import { Link, useParams } from 'react-router-dom'
 import Dropzone from '../components/Dropzone'
 import FileList from '../components/FileList'
 import { Icon } from '../components/Icons'
+import LayoutEditor from '../components/LayoutEditor'
 import PageEditor from '../components/PageEditor'
+import { PagePreview } from '../components/PagePreview'
 import PageGrid, { initialPages } from '../components/PageGrid'
 import ResultView from '../components/ResultView'
 import ServerStatus from '../components/ServerStatus'
@@ -33,6 +35,8 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
   const { t } = useTranslation()
   const [files, setFiles] = useState<FileItem[]>([])
   const [options, setOptions] = useState<any>(tool.defaults ?? {})
+  const [editing, setEditing] = useState<string | null>(null)
+  const closeEditor = useCallback(() => setEditing(null), [])
   const [pages, setPages] = useState<PageState[]>([])
   const [placements, setPlacements] = useState<Placement[]>([])
   const [stage, setStage] = useState<Stage>('select')
@@ -212,7 +216,9 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
             {tool.workspace === 'files' && (
               <>
                 {tool.multiple && files.length > 1 && <p className="mb-3 text-sm text-ink-muted">{t('work.dragHint')}</p>}
-                <FileList files={files} onChange={setFiles} sortable={tool.multiple}>
+                <FileList files={files} onChange={setFiles} sortable={tool.multiple}
+                  renderThumb={tool.imageLayout ? (item) => <PagePreview item={item} options={options} /> : undefined}
+                  onEdit={tool.imageLayout ? (item) => setEditing(item.id) : undefined}>
                   {tool.multiple && <Dropzone compact accepts={tool.accepts} multiple maxSize={maxSize} onFiles={addFiles} />}
                 </FileList>
               </>
@@ -285,6 +291,9 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
       )}
 
       {stage === 'done' && result && <ResultView tool={tool} result={result} onAgain={reset} />}
+      {editing && tool.imageLayout && (
+        <LayoutEditor files={files} startId={editing} options={options} onChange={setOptions} onClose={closeEditor} />
+      )}
     </div>
   )
 }

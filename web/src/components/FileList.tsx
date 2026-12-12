@@ -8,9 +8,11 @@ import { Icon, type IconName } from './Icons'
 
 const KIND_ICON: Record<FileItem['kind'], IconName> = { pdf: 'file', image: 'image', word: 'word', excel: 'excel', ppt: 'ppt', video: 'video' }
 
-function FileCard({ item, index, count, sortable, onRemove, onMove }: {
+function FileCard({ item, index, count, sortable, onRemove, onMove, renderThumb, onEdit }: {
   item: FileItem; index: number; count: number; sortable: boolean
   onRemove: () => void; onMove: (dir: -1 | 1) => void
+  renderThumb?: (item: FileItem) => React.ReactNode
+  onEdit?: (item: FileItem) => void
 }) {
   const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id, disabled: !sortable })
@@ -28,7 +30,9 @@ function FileCard({ item, index, count, sortable, onRemove, onMove }: {
         aria-label={sortable ? `${item.name}. ${t('work.dragHint')}` : item.name}
         className={`relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-lg bg-surface-sunken ${sortable ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
       >
-        {item.thumb ? (
+        {item.thumb && renderThumb ? (
+          <div className="flex h-full w-full items-center justify-center p-2">{renderThumb(item)}</div>
+        ) : item.thumb ? (
           <img src={item.thumb} alt="" className="max-h-full max-w-full object-contain shadow-card" draggable={false} />
         ) : problem ? (
           <Icon name={problem === 'locked' ? 'lock' : 'alert'} size={36} className="text-danger" />
@@ -47,6 +51,11 @@ function FileCard({ item, index, count, sortable, onRemove, onMove }: {
         {item.pageCount && item.kind === 'pdf' ? ` · ${t('work.pages', { count: item.pageCount })}` : ''}
         {item.duration ? ` · ${formatDuration(item.duration)}` : ''}
       </p>
+      {onEdit && item.kind === 'image' && item.imgW && !problem && (
+        <button type="button" className="btn-secondary mt-2 !px-3 !py-1.5 text-xs" onClick={() => onEdit(item)}>
+          <Icon name="pen" size={14} /> {t('layout.edit')}
+        </button>
+      )}
       {problem && (
         <p className="mt-1 text-xs font-medium text-danger">
           {problem === 'locked' ? `${t('work.locked')}. ${t('work.lockedHint')}` : t('work.broken')}
@@ -71,8 +80,10 @@ function FileCard({ item, index, count, sortable, onRemove, onMove }: {
   )
 }
 
-export default function FileList({ files, onChange, sortable, children }: {
+export default function FileList({ files, onChange, sortable, children, renderThumb, onEdit }: {
   files: FileItem[]; onChange: (f: FileItem[]) => void; sortable: boolean; children?: React.ReactNode
+  renderThumb?: (item: FileItem) => React.ReactNode
+  onEdit?: (item: FileItem) => void
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -97,6 +108,8 @@ export default function FileList({ files, onChange, sortable, children }: {
               sortable={sortable}
               onRemove={() => onChange(files.filter((x) => x.id !== f.id))}
               onMove={(d) => onChange(arrayMove(files, i, i + d))}
+              renderThumb={f.kind === 'image' ? renderThumb : undefined}
+              onEdit={onEdit}
             />
           ))}
           {children && <li>{children}</li>}

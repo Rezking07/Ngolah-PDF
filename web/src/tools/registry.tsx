@@ -33,6 +33,8 @@ export interface ToolDef<O = unknown> {
   /** batas ukuran per file (byte); bawaan mengikuti runsOn */
   maxSize?: number
   workspace: 'files' | 'pages' | 'editor'
+  /** halaman dari foto bisa diatur letaknya lewat editor geser & tarik */
+  imageLayout?: boolean
   /** untuk workspace 'pages': fitur yang diaktifkan */
   pageFeatures?: { reorder: boolean; delete: boolean; duplicate: boolean; blank: boolean }
   defaults?: O
@@ -101,7 +103,7 @@ function serverTool(
 const mergeRun = async ({ files, options, onProgress }: RunContext<ImagePageOptions>): Promise<RunResult> => {
   const { mergeInputs } = await ops()
   const bytes = await mergeInputs(
-    files.map((f) => ({ kind: f.kind === 'image' ? 'image' : 'pdf', blob: f.file })),
+    files.map((f) => ({ kind: f.kind === 'image' ? 'image' : 'pdf', blob: f.file, layout: options.layouts?.[f.id] })),
     options,
     (d, n) => onProgress(d / n),
   )
@@ -116,7 +118,7 @@ export const TOOLS: ToolDef<any>[] = [
   } satisfies ToolDef<ImagePageOptions>,
   {
     id: 'combine', category: 'organize', icon: 'combine', accepts: ['pdf', 'image'], multiple: true, minFiles: 1,
-    runsOn: 'browser', workspace: 'files', defaults: DEFAULT_IMAGE_OPTS,
+    runsOn: 'browser', workspace: 'files', imageLayout: true, defaults: DEFAULT_IMAGE_OPTS,
     Options: (p) => <ImageOptionsPanel {...p} heading />,
     validate: validateImageOpts,
     run: mergeRun,
@@ -198,7 +200,7 @@ export const TOOLS: ToolDef<any>[] = [
   /* ===== Konversi ===== */
   {
     id: 'jpg-to-pdf', category: 'convert', icon: 'image', accepts: ['image'], multiple: true, minFiles: 1,
-    runsOn: 'browser', workspace: 'files', defaults: DEFAULT_IMAGE_OPTS, Options: ImageOptionsPanel,
+    runsOn: 'browser', workspace: 'files', imageLayout: true, defaults: DEFAULT_IMAGE_OPTS, Options: ImageOptionsPanel,
     validate: validateImageOpts,
     async run(ctx) {
       const r = await mergeRun(ctx)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { customImageError, customPageError, DEFAULT_IMAGE_OPTS, imageLayout, toPt, type ImagePageOptions } from './imageLayout'
+import { customImageError, customPageError, DEFAULT_IMAGE_OPTS, imageLayout, toPlacement, toPt, type ImagePageOptions } from './imageLayout'
 
 const opts = (o: Partial<ImagePageOptions>): ImagePageOptions => ({ ...DEFAULT_IMAGE_OPTS, ...o })
 const cm = (v: number) => toPt(v, 'cm')
@@ -78,5 +78,17 @@ describe('imageLayout', () => {
     expect(customPageError(opts({ pageSize: 'custom', unit: 'cm', customW: 10, customH: 15 }))).toBeNull()
     expect(customImageError(opts({ imageSize: 'custom', imageW: 0 }))).toBe('opt.imageSizeInvalid')
     expect(customImageError(opts({ imageSize: 'custom', imageW: 3, imageH: null }))).toBeNull()
+  })
+
+  it('letak manual: posisi & ukuran pecahan halaman, bolak-balik dengan toPlacement', () => {
+    const auto = imageLayout(...LAND, opts({}))
+    const back = imageLayout(...LAND, opts({}), toPlacement(auto))
+    close(back.x, auto.x); close(back.y, auto.y); close(back.w, auto.w); close(back.h, auto.h)
+    // foto selebar setengah kertas, pusat di seperempat kiri-atas, boleh keluar kertas
+    const L = imageLayout(...LAND, opts({}), { cx: 0.25, cy: 0.25, wf: 0.5, ratio: 0.75 })
+    close(L.w, L.pw / 2); close(L.h, L.pw / 2 * 0.75)
+    close(L.x, 0)
+    close(L.ph - L.y - L.h, L.ph / 4 - L.h / 2)
+    expect(L.clamped).toBe(false)
   })
 })

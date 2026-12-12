@@ -218,6 +218,44 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
     ok('ukuran sendiri: foto 3 × 4 cm di kiri atas', Math.abs(bbox[0] - 20) < 1 && Math.abs(bbox[1] - 20) < 1 && Math.abs(bbox[2] - bbox[0] - 3 * cmPt) < 1 && Math.abs(bbox[3] - bbox[1] - 4 * cmPt) < 1, bbox.join(','))
   }
 
+  // ---- Editor letak (geser & tarik)
+  await open('jpg-to-pdf', ['foto.jpg'])
+  await page.getByRole('button', { name: 'Atur letak' }).first().click()
+  const photo = page.getByTestId('layout-photo')
+  await photo.waitFor()
+  const v0 = await photo.getAttribute('aria-valuetext')
+  {
+    const b = await photo.boundingBox()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(b.x + b.width / 2 - 60, b.y + b.height / 2 + 30, { steps: 6 })
+    await page.mouse.up()
+    const se = await page.locator('[data-handle=se]').boundingBox()
+    await page.mouse.move(se.x + se.width / 2, se.y + se.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(se.x - 80, se.y - 60, { steps: 6 })
+    await page.mouse.up()
+  }
+  const v1 = await photo.getAttribute('aria-valuetext')
+  ok('editor: tarik sudut mengubah ukuran foto', v0 !== v1, `${v0} → ${v1}`)
+  await page.screenshot({ path: OUT + 'S12-layout-editor.png' })
+  const dlg = page.getByRole('dialog')
+  await dlg.getByLabel('Lebar (cm)').fill('8')
+  await dlg.getByLabel('Dari kiri (cm)').fill('2')
+  await dlg.getByLabel('Dari atas (cm)').fill('3')
+  ok('editor: angka ikut ke kotak foto', /^8 × 5.3 cm/.test(await photo.getAttribute('aria-valuetext')), await photo.getAttribute('aria-valuetext'))
+  await dlg.getByRole('button', { name: 'Selesai' }).click()
+  ok('editor: catatan letak manual muncul', await page.getByText('Kembalikan semua ke pengaturan').isVisible())
+  dl = await (async () => { await runBtn().click(); await page.waitForSelector('text=Selesai!'); return download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click()) })()
+  {
+    fs.writeFileSync(TMP + 'manual.pdf', dl.bytes)
+    const cmPt = 72 / 2.54
+    const bbox = require('child_process').execFileSync(__dirname + '/../../server/.venv/bin/python', ['-c',
+      'import sys,pymupdf;p=pymupdf.open(sys.argv[1])[0];b=p.get_image_info()[0]["bbox"];print(" ".join(f"{v:.1f}" for v in b))', TMP + 'manual.pdf']).toString().trim().split(' ').map(Number)
+    ok('editor: PDF memakai letak dari editor (8 cm, 2 cm dari kiri, 3 cm dari atas)',
+      Math.abs(bbox[0] - 2 * cmPt) < 1 && Math.abs(bbox[1] - 3 * cmPt) < 1 && Math.abs(bbox[2] - bbox[0] - 8 * cmPt) < 1, bbox.join(','))
+  }
+
   // ---- Alat server tanpa server
   await page.goto(BASE + '/word-to-pdf')
   ok('server: link langsung menjelaskan server belum aktif', await page.getByText('belum aktif di situs ini').isVisible())
@@ -241,6 +279,11 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
   await mp.waitForTimeout(1500)
   await mp.screenshot({ path: OUT + 'S03-mobile.png', fullPage: true })
   ok('mobile: workspace tanpa scroll horizontal', !(await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)))
+  await mp.getByRole('button', { name: /Atur letak|Arrange/ }).first().click()
+  await mp.getByTestId('layout-photo').waitFor()
+  await mp.waitForTimeout(300)
+  await mp.screenshot({ path: OUT + 'S13-layout-editor-mobile.png' })
+  ok('mobile: editor letak muat di layar', await mp.evaluate(() => { const d = document.querySelector('dialog[open]'); return !!d && d.getBoundingClientRect().width <= window.innerWidth }))
 
   ok('tidak ada error konsol', errors.length === 0, errors.slice(0, 3).join(' | '))
   await browser.close()

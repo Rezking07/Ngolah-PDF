@@ -171,11 +171,11 @@ async function prepareImage(file: Blob): Promise<{ type: 'jpg' | 'png'; bytes: U
   return { type: isJpeg ? 'jpg' : 'png', bytes: new Uint8Array(await blob.arrayBuffer()) }
 }
 
-export async function addImagePage(doc: PDFDocument, file: Blob, opts: ImagePageOptions) {
+export async function addImagePage(doc: PDFDocument, file: Blob, opts: ImagePageOptions, manual?: ManualPlacement | null) {
   const prepared = await prepareImage(file)
   const img = prepared.type === 'jpg' ? await doc.embedJpg(prepared.bytes) : await doc.embedPng(prepared.bytes)
   // 1 px gambar = 0.75 pt (96 dpi)
-  const { pw, ph, x, y, w, h } = imageLayout(img.width * 0.75, img.height * 0.75, opts)
+  const { pw, ph, x, y, w, h } = imageLayout(img.width * 0.75, img.height * 0.75, opts, manual)
   const page = doc.addPage([pw, ph])
   page.drawImage(img, { x, y, width: w, height: h })
 }
@@ -187,6 +187,8 @@ export async function addImagePage(doc: PDFDocument, file: Blob, opts: ImagePage
 export interface MergeInput {
   kind: 'pdf' | 'image'
   blob: Blob
+  /** letak foto manual dari editor (khusus gambar) */
+  layout?: ManualPlacement | null
 }
 
 export async function mergeInputs(
@@ -202,7 +204,7 @@ export async function mergeInputs(
       const pages = await out.copyPages(src, src.getPageIndices())
       pages.forEach((p) => out.addPage(p))
     } else {
-      await addImagePage(out, it.blob, imageOpts)
+      await addImagePage(out, it.blob, imageOpts, it.layout)
     }
     onProgress?.(i + 1, inputs.length)
   }
@@ -214,7 +216,7 @@ export async function mergeInputs(
 /* ------------------------------------------------------------------ */
 
 export { parseRanges } from './ranges'
-import { DEFAULT_IMAGE_OPTS, imageLayout, type ImagePageOptions } from './imageLayout'
+import { DEFAULT_IMAGE_OPTS, imageLayout, type ImagePageOptions, type ManualPlacement } from './imageLayout'
 import { parseRanges } from './ranges'
 
 export async function extractPages(src: PDFDocument, pages1: number[]): Promise<Uint8Array> {

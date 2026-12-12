@@ -11,6 +11,18 @@ export type LengthUnit = 'mm' | 'cm' | 'in'
 export type ImageSizeOpt = 'fit' | 'percent' | 'custom'
 export type ImagePosition = 'center' | 'top' | 'top-left'
 
+/**
+ * Letak foto yang diatur manual (geser & tarik di editor), relatif terhadap halaman:
+ * titik tengah (0..1 dari kiri/atas), lebar sebagai pecahan lebar halaman,
+ * dan rasio tinggi/lebar foto dalam pt (supaya foto tidak gepeng saat kertas diganti).
+ */
+export interface ManualPlacement {
+  cx: number
+  cy: number
+  wf: number
+  ratio: number
+}
+
 export interface ImagePageOptions {
   pageSize: PageSizeOpt
   orientation: OrientationOpt
@@ -28,6 +40,8 @@ export interface ImagePageOptions {
   imageW?: number
   imageH?: number | null
   position?: ImagePosition
+  /** letak manual per foto (kunci = id file) */
+  layouts?: Record<string, ManualPlacement>
 }
 
 export const DEFAULT_IMAGE_OPTS: ImagePageOptions = {
@@ -87,7 +101,7 @@ export function customImageError(o: ImagePageOptions): string | null {
  * @param iw lebar foto (pt, 96 dpi = 0,75 pt/px)
  * @param ih tinggi foto (pt)
  */
-export function imageLayout(iw: number, ih: number, o: ImagePageOptions): ImageLayout {
+export function imageLayout(iw: number, ih: number, o: ImagePageOptions, manual?: ManualPlacement | null): ImageLayout {
   const unit = o.unit ?? 'cm'
   const m = Math.max(0, o.margin)
   const mode = o.imageSize ?? 'fit'
@@ -154,8 +168,22 @@ export function imageLayout(iw: number, ih: number, o: ImagePageOptions): ImageL
     }
   }
 
+  if (manual) {
+    // letak dari editor: ukuran halaman tetap dari pengaturan, foto boleh keluar sebagian dari kertas
+    const mw = manual.wf * pw
+    const mh = mw * manual.ratio
+    const top = manual.cy * ph - mh / 2
+    return { pw, ph, x: manual.cx * pw - mw / 2, y: ph - top - mh, w: mw, h: mh, clamped: false }
+  }
+
   const pos = o.position ?? 'center'
   const x = pos === 'top-left' ? m : (pw - w) / 2
   const y = pos === 'center' ? (ph - h) / 2 : ph - m - h // koordinat PDF: y dari bawah
   return { pw, ph, x, y, w, h, clamped }
+}
+
+/** Ubah hasil imageLayout menjadi ManualPlacement (titik awal editor). */
+export function toPlacement(L: ImageLayout): ManualPlacement {
+  const top = L.ph - L.y - L.h
+  return { cx: (L.x + L.w / 2) / L.pw, cy: (top + L.h / 2) / L.ph, wf: L.w / L.pw, ratio: L.h / L.w }
 }
