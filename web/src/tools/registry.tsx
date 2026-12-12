@@ -3,7 +3,8 @@ import type { ComponentType } from 'react'
 import type { IconName } from '../components/Icons'
 import { GB, SERVER_URL } from '../config'
 import { baseName, pdfBlob, readBytes } from '../lib/files'
-import type { ImagePageOptions, WatermarkOptions } from '../lib/pdf/ops'
+import { customImageError, customPageError, DEFAULT_IMAGE_OPTS, type ImagePageOptions } from '../lib/pdf/imageLayout'
+import type { WatermarkOptions } from '../lib/pdf/ops'
 import { postFile } from '../lib/server'
 import type { Category, FileItem, FileKind, OutputFile, PageState, Placement, RunResult } from '../lib/types'
 import {
@@ -57,7 +58,11 @@ function mediaError(e: unknown): never {
   }
   throw e
 }
-const DEFAULT_IMAGE_OPTS: ImagePageOptions = { pageSize: 'A4', orientation: 'auto', margin: 20 }
+
+const validateImageOpts = (o: ImagePageOptions): [string] | null => {
+  const e = customPageError(o) ?? customImageError(o)
+  return e ? [e] : null
+}
 
 const sumSize = (files: FileItem[]) => files.reduce((a, f) => a + f.size, 0)
 const one = async (name: string, bytes: Uint8Array, before: number): Promise<RunResult> => {
@@ -113,6 +118,7 @@ export const TOOLS: ToolDef<any>[] = [
     id: 'combine', category: 'organize', icon: 'combine', accepts: ['pdf', 'image'], multiple: true, minFiles: 1,
     runsOn: 'browser', workspace: 'files', defaults: DEFAULT_IMAGE_OPTS,
     Options: (p) => <ImageOptionsPanel {...p} heading />,
+    validate: validateImageOpts,
     run: mergeRun,
   } satisfies ToolDef<ImagePageOptions>,
   {
@@ -193,6 +199,7 @@ export const TOOLS: ToolDef<any>[] = [
   {
     id: 'jpg-to-pdf', category: 'convert', icon: 'image', accepts: ['image'], multiple: true, minFiles: 1,
     runsOn: 'browser', workspace: 'files', defaults: DEFAULT_IMAGE_OPTS, Options: ImageOptionsPanel,
+    validate: validateImageOpts,
     async run(ctx) {
       const r = await mergeRun(ctx)
       r.files[0].name = ctx.files.length === 1 ? `${baseName(ctx.files[0].name)}.pdf` : 'olahpdf-gambar.pdf'

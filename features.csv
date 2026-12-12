@@ -57,3 +57,5 @@ Akun / login / riwayat file,account,skip,yes,skip,keputusan user: tanpa akun
 Paket Premium / pembayaran,billing,skip,yes,skip,proyek portofolio; tanpa monetisasi
 Aplikasi desktop & mobile,platform,skip,yes,skip,web saja
 Merek / logo / warna iLovePDF,brand,skip,yes,skip,milik iLovePDF; pakai identitas sendiri
+Ukuran kertas custom untuk halaman foto (mm/cm/inci + F4/Legal/A5),convert,should,no,yes,"lebar × tinggi sendiri; orientasi otomatis ikut foto; validasi 2–200 cm"
+Ukuran & posisi foto di halaman (pas / persen / ukuran tertentu),convert,should,no,yes,"mis. pas foto 3 × 4 cm di kiri atas; pratinjau langsung di panel"

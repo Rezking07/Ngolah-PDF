@@ -49,3 +49,10 @@ Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Se
 - Halaman alat: breadcrumb dengan warna kategori, judul rata kiri, keterangan privasi satu baris. Halaman hasil berupa lembar rata kiri; persentase hemat juga tampil untuk video.
 - Dibuang: label HURUF BESAR, panah "→" di tombol, pill dengan titik tengah, bayangan "lift" saat hover.
 - Tes: unit 14/14, e2e 35/35, e2e media 21/21.
+
+## 2026-12-12 · Atur sendiri ukuran kertas dan foto (Gabung PDF & Gambar, Gambar ke PDF)
+
+- `web/src/lib/pdf/imageLayout.ts`: fungsi murni `imageLayout()` menghitung ukuran halaman dan letak foto; dipakai pembuat PDF dan pratinjau di panel. Kertas baru: F4/Folio (21,5 × 33 cm), Legal, A5, dan **Atur sendiri** (lebar × tinggi dalam mm, cm, atau inci). Ukuran foto: pas halaman, persentase (5–100%), atau ukuran tertentu (tinggi kosong = ikuti rasio). Posisi: tengah, atas tengah, kiri atas. Foto yang lebih besar dari area cetak dikecilkan dan diberi tanda.
+- Panel pengaturan: pratinjau kecil halaman + kotak foto dengan ukuran sebenarnya, input angka menerima koma ("21,5"), ganti satuan mempertahankan ukuran fisik, validasi (2–200 cm, margin terlalu besar) menonaktifkan tombol dengan pesan jelas.
+- Halaman PDF yang digabung tidak diubah; aturan hanya untuk halaman dari foto.
+- Tes: unit 23/23; e2e 40/40 (kertas 10 × 15 cm → 283,5 × 425,2 pt; pas foto 3 × 4 cm tepat di kiri atas, diukur dengan PyMuPDF). Sekalian memperbaiki race di skrip e2e saat berpindah antar-alat.

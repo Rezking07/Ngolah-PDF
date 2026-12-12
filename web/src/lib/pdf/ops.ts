@@ -112,16 +112,8 @@ export function pageFrame(page: PDFPage): PageFrame {
 /* Gambar                                                              */
 /* ------------------------------------------------------------------ */
 
-export type PageSizeOpt = 'A4' | 'Letter' | 'fit'
-export type OrientationOpt = 'auto' | 'portrait' | 'landscape'
-export interface ImagePageOptions {
-  pageSize: PageSizeOpt
-  orientation: OrientationOpt
-  margin: number
-}
-export const DEFAULT_IMAGE_OPTS: ImagePageOptions = { pageSize: 'A4', orientation: 'auto', margin: 20 }
-
-const SIZES = { A4: [595.28, 841.89], Letter: [612, 792] } as const
+export type { ImagePageOptions, OrientationOpt, PageSizeOpt } from './imageLayout'
+export { DEFAULT_IMAGE_OPTS } from './imageLayout'
 
 /** Baca tag orientasi EXIF dari JPEG (1 = normal). */
 export function jpegOrientation(bytes: Uint8Array): number {
@@ -183,24 +175,9 @@ export async function addImagePage(doc: PDFDocument, file: Blob, opts: ImagePage
   const prepared = await prepareImage(file)
   const img = prepared.type === 'jpg' ? await doc.embedJpg(prepared.bytes) : await doc.embedPng(prepared.bytes)
   // 1 px gambar = 0.75 pt (96 dpi)
-  const iw = img.width * 0.75
-  const ih = img.height * 0.75
-  const m = opts.margin
-  let pw: number
-  let ph: number
-  if (opts.pageSize === 'fit') {
-    pw = iw + 2 * m
-    ph = ih + 2 * m
-  } else {
-    const [a, b] = SIZES[opts.pageSize]
-    const landscape = opts.orientation === 'landscape' || (opts.orientation === 'auto' && iw > ih)
-    ;[pw, ph] = landscape ? [b, a] : [a, b]
-  }
+  const { pw, ph, x, y, w, h } = imageLayout(img.width * 0.75, img.height * 0.75, opts)
   const page = doc.addPage([pw, ph])
-  const s = Math.min((pw - 2 * m) / iw, (ph - 2 * m) / ih, opts.pageSize === 'fit' ? 1 : Infinity)
-  const w = iw * s
-  const h = ih * s
-  page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h })
+  page.drawImage(img, { x, y, width: w, height: h })
 }
 
 /* ------------------------------------------------------------------ */
@@ -237,6 +214,7 @@ export async function mergeInputs(
 /* ------------------------------------------------------------------ */
 
 export { parseRanges } from './ranges'
+import { DEFAULT_IMAGE_OPTS, imageLayout, type ImagePageOptions } from './imageLayout'
 import { parseRanges } from './ranges'
 
 export async function extractPages(src: PDFDocument, pages1: number[]): Promise<Uint8Array> {

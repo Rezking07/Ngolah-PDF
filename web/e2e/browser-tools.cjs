@@ -25,6 +25,8 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
     return { name: dl.suggestedFilename(), bytes: fs.readFileSync(p) }
   }
   async function open(tool, files) {
+    await page.goto(`${BASE}/`) // pindah halaman dulu supaya tidak membaca judul alat sebelumnya
+    await page.waitForSelector('text=Olah PDF tanpa ribet')
     await page.goto(`${BASE}/${tool}`)
     await page.waitForSelector(`main h1`)
     await page.locator('input[type=file]').first().setInputFiles(files.map((f) => FX + f), { timeout: 8000 })
@@ -67,13 +69,13 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
   // lanjutkan ke alat lain (handoff)
   await page.getByRole('button', { name: /Kunci PDF/ }).click()
   await page.waitForSelector('text=gabungan', { timeout: 5000 }).catch(() => {})
-  ok('handoff: hasil terbawa ke Kunci PDF', await page.getByText('olahpdf-gabungan.pdf').isVisible())
+  ok('handoff: hasil terbawa ke Kunci PDF', await page.getByText('olahpdf-gabungan.pdf').waitFor({ timeout: 5000 }).then(() => true, () => false))
 
   // ---- Merge PDF butuh 2 file
   await open('merge-pdf', ['laporan.pdf'])
   await page.waitForSelector('main ul img')
   ok('merge: 1 file -> tombol nonaktif', await runBtn().isDisabled())
-  ok('merge: pesan minimal 2 file', await page.getByText('Tambahkan minimal 2 file').isVisible())
+  ok('merge: pesan minimal 2 file', await page.getByText('Tambahkan minimal 2 file').waitFor({ timeout: 5000 }).then(() => true, () => false))
 
   // ---- Tipe salah & PDF rusak
   await open('merge-pdf', ['foto.jpg', 'bukan.pdf'])
@@ -184,6 +186,37 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
   dl = await download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click())
   fs.writeFileSync(TMP + 'hasil-edit.pdf', dl.bytes)
   ok('edit: PDF berisi gambar teks', dl.bytes.toString('latin1').includes('/Subtype /Image'))
+
+  // ---- Ukuran kertas & foto sendiri (Gabung PDF & Gambar)
+  await open('combine', ['foto.jpg', 'laporan.pdf'])
+  await page.waitForFunction(() => document.querySelectorAll('main ul img').length >= 2)
+  await page.getByLabel('Ukuran kertas', { exact: true }).selectOption('custom')
+  await page.getByLabel('Ukuran kertas: Lebar (cm)').fill('10')
+  await page.getByLabel('Ukuran kertas: Tinggi (cm)').fill('15')
+  await page.getByLabel('Orientasi').selectOption('portrait')
+  await page.getByText('Ukuran tertentu').click()
+  await page.getByLabel('Ukuran foto: Lebar (cm)').fill('3')
+  await page.getByLabel('Ukuran foto: Tinggi (cm)').fill('4')
+  await page.getByLabel('Posisi foto').selectOption('top-left')
+  const cap = await page.locator('aside figcaption').innerText()
+  ok('ukuran sendiri: pratinjau menampilkan 10 × 15 dan 3 × 4', /10 × 15 cm/.test(cap) && /3 × 4 cm/.test(cap), cap.replace(/\n/g, ' / '))
+  await page.screenshot({ path: OUT + 'S11-combine-custom-size.png' })
+  await page.getByLabel('Ukuran kertas: Lebar (cm)').fill('1')
+  ok('ukuran sendiri: kertas 1 cm ditolak', (await runBtn().isDisabled()) && (await page.getByText('antara 2 dan 200 cm').first().isVisible()))
+  await page.getByLabel('Ukuran kertas: Lebar (cm)').fill('10')
+  dl = await (async () => { await runBtn().click(); await page.waitForSelector('text=Selesai!'); return download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click()) })()
+  {
+    const doc = await PDFDocument.load(dl.bytes)
+    const cmPt = 72 / 2.54
+    const p0 = doc.getPage(0).getSize()
+    ok('ukuran sendiri: halaman foto 10 × 15 cm', Math.abs(p0.width - 10 * cmPt) < 0.5 && Math.abs(p0.height - 15 * cmPt) < 0.5, `${p0.width.toFixed(1)}×${p0.height.toFixed(1)}`)
+    ok('ukuran sendiri: halaman PDF asli tidak diubah', doc.getPageCount() === 4 && Math.round(doc.getPage(1).getSize().width) !== Math.round(p0.width))
+    fs.writeFileSync(TMP + 'custom.pdf', dl.bytes)
+    const bbox = require('child_process').execFileSync(__dirname + '/../../server/.venv/bin/python', ['-c',
+      'import sys,pymupdf;p=pymupdf.open(sys.argv[1])[0];b=p.get_image_info()[0]["bbox"];print(" ".join(f"{v:.1f}" for v in b))', TMP + 'custom.pdf']).toString().trim().split(' ').map(Number)
+    // bbox PyMuPDF: x0 y0 x1 y1 dari kiri atas, margin kecil = 20 pt
+    ok('ukuran sendiri: foto 3 × 4 cm di kiri atas', Math.abs(bbox[0] - 20) < 1 && Math.abs(bbox[1] - 20) < 1 && Math.abs(bbox[2] - bbox[0] - 3 * cmPt) < 1 && Math.abs(bbox[3] - bbox[1] - 4 * cmPt) < 1, bbox.join(','))
+  }
 
   // ---- Alat server tanpa server
   await page.goto(BASE + '/word-to-pdf')

@@ -1,7 +1,10 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/Icons'
-import type { ImagePageOptions, NumberPosition, SplitMode, WatermarkOptions } from '../lib/pdf/ops'
+import {
+  customImageError, customPageError, DEFAULT_IMAGE_OPTS, fromPt, imageLayout, type ImagePageOptions, type LengthUnit, toPt,
+} from '../lib/pdf/imageLayout'
+import type { NumberPosition, SplitMode, WatermarkOptions } from '../lib/pdf/ops'
 import { parseRanges } from '../lib/pdf/ranges'
 import type { FileItem } from '../lib/types'
 
@@ -24,13 +27,13 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export function Segmented<V extends string | number>({
-  label, value, options, onChange,
-}: { label: string; value: V; options: { value: V; label: string; hint?: string }[]; onChange: (v: V) => void }) {
+  label, value, options, onChange, inline,
+}: { label: string; value: V; options: { value: V; label: string; hint?: string }[]; onChange: (v: V) => void; inline?: boolean }) {
   const name = useId()
   return (
     <fieldset className="mb-5">
       <legend className="label">{label}</legend>
-      <div className="grid gap-2">
+      <div className={inline ? 'grid grid-flow-col gap-2' : 'grid gap-2'}>
         {options.map((o) => (
           <label
             key={String(o.value)}
@@ -92,19 +95,172 @@ export function Note({ children }: { children: ReactNode }) {
 
 /* ---------- gambar ---------- */
 
-export function ImageOptionsPanel({ value, onChange, heading }: OptionsProps<ImagePageOptions> & { heading?: boolean }) {
+/** Input angka yang menerima koma maupun titik desimal (mis. "21,5"). */
+function NumberInput({ id, value, onChange, label, placeholder }: { id?: string; value: number | null | undefined; onChange: (v: number | null) => void; label: string; placeholder?: string }) {
+  const [text, setText] = useState(value == null ? '' : String(value).replace('.', ','))
+  const [last, setLast] = useState(value)
+  if (value !== last) {
+    // nilai berubah dari luar (ganti satuan): tampilkan ulang
+    setLast(value)
+    setText(value == null ? '' : String(value).replace('.', ','))
+  }
+  return (
+    <input
+      id={id}
+      aria-label={label}
+      className="field text-right tabular-nums"
+      inputMode="decimal"
+      placeholder={placeholder}
+      value={text}
+      onChange={(e) => {
+        const raw = e.target.value
+        setText(raw)
+        const n = raw.trim() === '' ? null : Number(raw.replace(',', '.'))
+        const next = n === null || Number.isFinite(n) ? n : NaN
+        setLast(next as number)
+        onChange(next as number | null)
+      }}
+    />
+  )
+}
+
+const UNIT_LABEL: Record<LengthUnit, string> = { mm: 'mm', cm: 'cm', in: 'inci' }
+const round = (v: number, unit: LengthUnit) => Math.round(v * (unit === 'mm' ? 1 : unit === 'cm' ? 10 : 100)) / (unit === 'mm' ? 1 : unit === 'cm' ? 10 : 100)
+const fmt = (pt: number, unit: LengthUnit) => String(round(fromPt(pt, unit), unit)).replace('.', ',')
+
+/** Ukuran asli (px) foto pertama, untuk pratinjau. */
+function useFirstImageSize(files: FileItem[]) {
+  const first = files.find((f) => f.kind === 'image' && !f.broken)
+  const [size, setSize] = useState<{ id: string; w: number; h: number } | null>(null)
+  useEffect(() => {
+    if (!first || size?.id === first.id) return
+    let alive = true
+    createImageBitmap(first.file)
+      .then((b) => {
+        if (alive) setSize({ id: first.id, w: b.width, h: b.height })
+        b.close()
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [first, size?.id])
+  return first && size?.id === first.id ? size : null
+}
+
+function LayoutPreview({ value, files }: { value: ImagePageOptions; files: FileItem[] }) {
   const { t } = useTranslation()
+  const img = useFirstImageSize(files)
+  if (!img) return null
+  if (customPageError(value) || customImageError(value)) return null
+  const unit = value.unit ?? 'cm'
+  const L = imageLayout(img.w * 0.75, img.h * 0.75, value)
+  const box = 112
+  const s = box / Math.max(L.pw, L.ph)
+  const W = L.pw * s
+  const H = L.ph * s
+  return (
+    <figure className="mb-5 flex items-center gap-4 rounded-control bg-surface-sunken p-3">
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="shrink-0" role="img" aria-label={t('opt.previewLabel')}>
+        <rect x="0.5" y="0.5" width={W - 1} height={H - 1} fill="rgb(var(--surface-raised))" stroke="rgb(var(--line-strong))" />
+        {value.margin > 0 && (
+          <rect x={value.margin * s} y={value.margin * s} width={Math.max(0, W - 2 * value.margin * s)} height={Math.max(0, H - 2 * value.margin * s)}
+            fill="none" stroke="rgb(var(--line))" strokeDasharray="3 3" />
+        )}
+        <rect x={L.x * s} y={(L.ph - L.y - L.h) * s} width={L.w * s} height={L.h * s} fill="rgb(var(--brand-500) / 0.25)" stroke="rgb(var(--brand-700))" strokeWidth="1.5" />
+      </svg>
+      <figcaption className="text-xs leading-relaxed text-ink-muted">
+        <span className="block"><strong className="font-semibold text-ink">{t('opt.previewPage')}</strong> <span className="whitespace-nowrap">{fmt(L.pw, unit)} × {fmt(L.ph, unit)} {UNIT_LABEL[unit]}</span></span>
+        <span className="block"><strong className="font-semibold text-ink">{t('opt.previewPhoto')}</strong> <span className="whitespace-nowrap">{fmt(L.w, unit)} × {fmt(L.h, unit)} {UNIT_LABEL[unit]}</span></span>
+        {files.filter((f) => f.kind === 'image').length > 1 && <span className="mt-1 block text-ink-subtle">{t('opt.previewFirst')}</span>}
+        {L.clamped && <span className="mt-1 block text-warn">{t('opt.imageClamped')}</span>}
+      </figcaption>
+    </figure>
+  )
+}
+
+function SizePair({ label, w, h, unit, onW, onH, hPlaceholder, hint, error }: {
+  label: string; w: number | null | undefined; h: number | null | undefined; unit: LengthUnit
+  onW: (v: number | null) => void; onH: (v: number | null) => void; hPlaceholder?: string; hint?: string; error?: string | null
+}) {
+  const { t } = useTranslation()
+  const id = useId()
+  return (
+    <fieldset className="mb-5">
+      <legend className="label">{label}</legend>
+      <div className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2">
+        <NumberInput id={id} value={w} onChange={onW} label={`${label}: ${t('opt.width')} (${UNIT_LABEL[unit]})`} placeholder={t('opt.width')} />
+        <span aria-hidden="true" className="text-ink-subtle">×</span>
+        <NumberInput value={h} onChange={onH} label={`${label}: ${t('opt.height')} (${UNIT_LABEL[unit]})`} placeholder={hPlaceholder ?? t('opt.height')} />
+        <span className="text-sm text-ink-muted">{UNIT_LABEL[unit]}</span>
+      </div>
+      {(error || hint) && <p className={`hint ${error ? '!text-danger' : ''}`}>{error ?? hint}</p>}
+    </fieldset>
+  )
+}
+
+export function ImageOptionsPanel({ value, onChange, heading, files }: OptionsProps<ImagePageOptions> & { heading?: boolean }) {
+  const { t } = useTranslation()
+  const v = { ...DEFAULT_IMAGE_OPTS, ...value }
+  const set = (patch: Partial<ImagePageOptions>) => onChange({ ...v, ...patch })
+  const unit = v.unit ?? 'cm'
+  const needsUnit = v.pageSize === 'custom' || v.imageSize === 'custom'
+  const changeUnit = (u: LengthUnit) => {
+    // ubah angka supaya ukuran fisiknya tetap sama
+    const conv = (n: number | null | undefined) => (n == null ? n : round(fromPt(toPt(n, unit), u), u))
+    set({ unit: u, customW: conv(v.customW) ?? undefined, customH: conv(v.customH) ?? undefined, imageW: conv(v.imageW) ?? undefined, imageH: conv(v.imageH) ?? null })
+  }
+  const pageErr = customPageError(v)
+  const imgErr = customImageError(v)
+  const smallerThanArea = v.imageSize === 'custom' || (v.imageSize === 'percent' && v.pageSize !== 'fit')
   return (
     <div>
       {heading && <p className="mb-4 text-[13px] font-semibold text-ink-muted">{t('opt.imagesHeading')}</p>}
-      <Select label={t('opt.pageSize')} value={value.pageSize} onChange={(pageSize) => onChange({ ...value, pageSize })}
-        options={[{ value: 'A4', label: 'A4' }, { value: 'Letter', label: 'Letter' }, { value: 'fit', label: t('opt.pageSizeFit') }]} />
-      {value.pageSize !== 'fit' && (
-        <Select label={t('opt.orientation')} value={value.orientation} onChange={(orientation) => onChange({ ...value, orientation })}
+      <LayoutPreview value={v} files={files} />
+      <Select label={t('opt.pageSize')} value={v.pageSize} onChange={(pageSize) => set({ pageSize })}
+        options={[
+          { value: 'A4', label: 'A4 (21 × 29,7 cm)' },
+          { value: 'F4', label: t('opt.sizeF4') },
+          { value: 'Letter', label: 'Letter (8,5 × 11 in)' },
+          { value: 'Legal', label: 'Legal (8,5 × 14 in)' },
+          { value: 'A5', label: 'A5 (14,8 × 21 cm)' },
+          { value: 'fit', label: t('opt.pageSizeFit') },
+          { value: 'custom', label: t('opt.pageSizeCustom') },
+        ]} />
+      {needsUnit && (
+        <Segmented label={t('opt.unit')} value={unit} onChange={changeUnit} inline
+          options={[{ value: 'mm', label: 'mm' }, { value: 'cm', label: 'cm' }, { value: 'in', label: 'inci' }]} />
+      )}
+      {v.pageSize === 'custom' && (
+        <SizePair label={t('opt.customPage')} w={v.customW} h={v.customH} unit={unit}
+          onW={(n) => set({ customW: n ?? NaN })} onH={(n) => set({ customH: n ?? NaN })}
+          hint={t('opt.customPageHint')} error={pageErr ? t(pageErr) : null} />
+      )}
+      {v.pageSize !== 'fit' && (
+        <Select label={t('opt.orientation')} value={v.orientation} onChange={(orientation) => set({ orientation })}
           options={[{ value: 'auto', label: t('opt.auto') }, { value: 'portrait', label: t('opt.portrait') }, { value: 'landscape', label: t('opt.landscape') }]} />
       )}
-      <Select label={t('opt.margin')} value={String(value.margin) as '0' | '20' | '40'} onChange={(m) => onChange({ ...value, margin: Number(m) })}
+      <Select label={t('opt.margin')} value={String(v.margin) as '0' | '20' | '40'} onChange={(m) => set({ margin: Number(m) })}
         options={[{ value: '0', label: t('opt.marginNone') }, { value: '20', label: t('opt.marginSmall') }, { value: '40', label: t('opt.marginBig') }]} />
+
+      <Segmented label={t('opt.imageSize')} value={v.imageSize ?? 'fit'} onChange={(imageSize) => set({ imageSize })}
+        options={[
+          { value: 'fit', label: t('opt.imageFit'), hint: t(v.pageSize === 'fit' ? 'opt.imageFitOriginalHint' : 'opt.imageFitHint') },
+          { value: 'percent', label: t('opt.imagePercent'), hint: t(v.pageSize === 'fit' ? 'opt.imagePercentOriginalHint' : 'opt.imagePercentHint') },
+          { value: 'custom', label: t('opt.imageCustom'), hint: t('opt.imageCustomHint') },
+        ]} />
+      {v.imageSize === 'percent' && (
+        <Range label={t('opt.imagePercent')} value={v.percent ?? 50} min={5} max={100} step={5} format={(n) => `${n}%`} onChange={(percent) => set({ percent })} />
+      )}
+      {v.imageSize === 'custom' && (
+        <SizePair label={t('opt.photoSize')} w={v.imageW} h={v.imageH} unit={unit} hPlaceholder={t('opt.auto')}
+          onW={(n) => set({ imageW: n ?? NaN })} onH={(n) => set({ imageH: n })}
+          hint={t('opt.photoSizeHint')} error={imgErr ? t(imgErr) : null} />
+      )}
+      {smallerThanArea && v.pageSize !== 'fit' && (
+        <Select label={t('opt.position')} value={v.position ?? 'center'} onChange={(position) => set({ position })}
+          options={[{ value: 'center', label: t('opt.posCenter') }, { value: 'top', label: t('opt.posTop') }, { value: 'top-left', label: t('opt.posTopLeft') }]} />
+      )}
     </div>
   )
 }
