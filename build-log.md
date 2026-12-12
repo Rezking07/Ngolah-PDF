@@ -64,3 +64,11 @@ Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Se
 - Letak disimpan sebagai pecahan halaman (`ManualPlacement`), jadi tetap benar walau ukuran kertas diganti.
 - Tes: unit 24/24; e2e browser 45/45 (tarik sudut mengubah ukuran; foto 8 cm, 2 cm dari kiri, 3 cm dari atas diukur tepat dengan PyMuPDF; editor muat di layar HP); e2e media 21/21.
 
+## 2026-12-12 · Banyak foto per lembar (HVS), lembar ditambah otomatis
+
+- Pilihan baru **Susunan foto** di Gabung PDF & Gambar dan Gambar ke PDF: "1 foto per halaman" atau **"Banyak foto per lembar"**. Foto disusun rapat di satu kertas (A4/F4/dll.) dari kiri atas, dan lembar baru ditambah otomatis sesuai ukuran dan jumlah foto (`web/src/lib/pdf/sheetLayout.ts`, fungsi murni `packSheets`). Ada pilihan jarak antar foto (rapat, 2 mm, 5 mm, 1 cm). Ringkasan di panel: "7 foto → 2 lembar".
+- Kartu foto menampilkan lembarnya (foto itu diberi bingkai, nomor lembar di pojok).
+- Editor **Atur lembar** (`SheetEditor.tsx`): semua foto di satu lembar bisa diklik, digeser, dan diubah ukurannya; garis bantu menempel ke tepi kertas, margin, dan foto lain. Pindah foto ke lembar sebelumnya/berikutnya/lembar baru (mencari tempat kosong), samakan ukuran semua foto, susun ulang otomatis. Foto yang sedang diubah naik ke paling atas, di editor maupun di PDF. Begitu satu foto diubah, letak foto lain dibekukan supaya tidak ikut berpindah; foto yang ditambahkan kemudian mengisi tempat kosong.
+- Hitungan geser/tarik/tempel dipindah ke `components/boxMath.ts` dan dipakai kedua editor.
+- Tes: unit 31/31; e2e browser 53/53 (7 foto → 1 lembar, ukuran 9,5 × 13,5 cm → 2 lembar, geser satu foto tidak menggeser yang lain, pindah ke lembar baru → PDF 3 halaman A4 berisi 4 + 2 + 1 foto, foto tepat 5 cm dari kiri dan atas diukur dengan PyMuPDF); e2e media 21/21.
+

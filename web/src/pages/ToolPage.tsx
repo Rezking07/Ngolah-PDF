@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import Dropzone from '../components/Dropzone'
@@ -10,6 +10,7 @@ import { PagePreview } from '../components/PagePreview'
 import PageGrid, { initialPages } from '../components/PageGrid'
 import ResultView from '../components/ResultView'
 import ServerStatus from '../components/ServerStatus'
+import SheetEditor from '../components/SheetEditor'
 import { CAT_DOT, ToolIcon } from '../components/ToolCard'
 import { MAX_BROWSER_FILE, MAX_SERVER_FILE } from '../config'
 import { detectKind, formatSize, uid } from '../lib/files'
@@ -17,7 +18,7 @@ import { takeHandoff } from '../lib/handoff'
 import { inspectFile } from '../lib/pdf/render'
 import { ServerError, useServerStatus } from '../lib/server'
 import type { FileItem, PageState, Placement, RunResult } from '../lib/types'
-import { Note } from '../tools/options'
+import { Note, sheetPacks } from '../tools/options'
 import { getTool, type ToolDef } from '../tools/registry'
 import NotFound from './NotFound'
 
@@ -37,6 +38,10 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
   const [options, setOptions] = useState<any>(tool.defaults ?? {})
   const [editing, setEditing] = useState<string | null>(null)
   const closeEditor = useCallback(() => setEditing(null), [])
+  const packs = useMemo(
+    () => (tool.imageLayout && options.multi ? sheetPacks(files, { ...tool.defaults, ...options }) : null),
+    [tool.imageLayout, tool.defaults, options, files],
+  )
   const [pages, setPages] = useState<PageState[]>([])
   const [placements, setPlacements] = useState<Placement[]>([])
   const [stage, setStage] = useState<Stage>('select')
@@ -217,7 +222,7 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
               <>
                 {tool.multiple && files.length > 1 && <p className="mb-3 text-sm text-ink-muted">{t('work.dragHint')}</p>}
                 <FileList files={files} onChange={setFiles} sortable={tool.multiple}
-                  renderThumb={tool.imageLayout ? (item) => <PagePreview item={item} options={options} /> : undefined}
+                  renderThumb={tool.imageLayout ? (item) => <PagePreview item={item} options={options} packs={packs} /> : undefined}
                   onEdit={tool.imageLayout ? (item) => setEditing(item.id) : undefined}>
                   {tool.multiple && <Dropzone compact accepts={tool.accepts} multiple maxSize={maxSize} onFiles={addFiles} />}
                 </FileList>
@@ -292,7 +297,9 @@ function ToolRunner({ tool }: { tool: ToolDef<any> }) {
 
       {stage === 'done' && result && <ResultView tool={tool} result={result} onAgain={reset} />}
       {editing && tool.imageLayout && (
-        <LayoutEditor files={files} startId={editing} options={options} onChange={setOptions} onClose={closeEditor} />
+        options.multi
+          ? <SheetEditor files={files} startId={editing} options={options} onChange={setOptions} onClose={closeEditor} />
+          : <LayoutEditor files={files} startId={editing} options={options} onChange={setOptions} onClose={closeEditor} />
       )}
     </div>
   )

@@ -6,6 +6,7 @@ import {
 } from '../lib/pdf/imageLayout'
 import type { NumberPosition, SplitMode, WatermarkOptions } from '../lib/pdf/ops'
 import { parseRanges } from '../lib/pdf/ranges'
+import { DEFAULT_GAP_PT, imageGroups, packSheets, type SheetPack } from '../lib/pdf/sheetLayout'
 import type { FileItem } from '../lib/types'
 
 export interface OptionsProps<T> {
@@ -179,6 +180,46 @@ function LayoutPreview({ value, files }: { value: ImagePageOptions; files: FileI
   )
 }
 
+/** Susunan lembar untuk tiap kelompok foto (Gabung: PDF di antara foto memisahkan kelompok). */
+export function sheetPacks(files: FileItem[], o: ImagePageOptions): { group: FileItem[]; pack: SheetPack }[] {
+  return imageGroups(files.filter((f) => f.kind !== 'image' || (f.imgW && f.imgH && !f.broken))).map((group) => ({
+    group,
+    pack: packSheets(group.map((f) => ({ id: f.id, iw: f.imgW! * 0.75, ih: f.imgH! * 0.75 })), o),
+  }))
+}
+
+function SheetPreview({ value, files }: { value: ImagePageOptions; files: FileItem[] }) {
+  const { t } = useTranslation()
+  if (customPageError(value) || customImageError(value)) return null
+  const packs = sheetPacks(files, value)
+  if (!packs.length) return null
+  const { pack: P, group } = packs[0]
+  const photos = packs.reduce((n, x) => n + x.group.length, 0)
+  const sheets = packs.reduce((n, x) => n + x.pack.pages, 0)
+  const unit = value.unit ?? 'cm'
+  const box = 112
+  const s = box / Math.max(P.pw, P.ph)
+  const W = P.pw * s
+  const H = P.ph * s
+  return (
+    <figure className="mb-5 flex items-center gap-4 rounded-control bg-surface-sunken p-3" data-testid="sheet-preview">
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="shrink-0" role="img" aria-label={t('opt.previewLabel')}>
+        <rect x="0.5" y="0.5" width={W - 1} height={H - 1} fill="rgb(var(--surface-raised))" stroke="rgb(var(--line-strong))" />
+        {group.filter((f) => P.rects[f.id]?.page === 0).map((f) => {
+          const r = P.rects[f.id]
+          return <rect key={f.id} x={r.l * s} y={r.t * s} width={r.w * s} height={r.h * s} fill="rgb(var(--brand-500) / 0.25)" stroke="rgb(var(--brand-700))" strokeWidth="1" />
+        })}
+      </svg>
+      <figcaption className="text-xs leading-relaxed text-ink-muted">
+        <span className="block text-sm font-semibold text-ink">{t('opt.sheetCount', { photos, sheets })}</span>
+        <span className="block"><strong className="font-semibold text-ink">{t('opt.previewPage')}</strong> <span className="whitespace-nowrap">{fmt(P.pw, unit)} × {fmt(P.ph, unit)} {UNIT_LABEL[unit]}</span></span>
+        {sheets > 1 && <span className="mt-1 block text-ink-subtle">{t('opt.sheetFirst')}</span>}
+        {P.clamped && <span className="mt-1 block text-warn">{t('opt.imageClamped')}</span>}
+      </figcaption>
+    </figure>
+  )
+}
+
 function SizePair({ label, w, h, unit, onW, onH, hPlaceholder, hint, error }: {
   label: string; w: number | null | undefined; h: number | null | undefined; unit: LengthUnit
   onW: (v: number | null) => void; onH: (v: number | null) => void; hPlaceholder?: string; hint?: string; error?: string | null
@@ -213,18 +254,36 @@ export function ImageOptionsPanel({ value, onChange, heading, files }: OptionsPr
   const pageErr = customPageError(v)
   const imgErr = customImageError(v)
   const smallerThanArea = v.imageSize === 'custom' || (v.imageSize === 'percent' && v.pageSize !== 'fit')
+  const multi = !!v.multi
+  const manualCount = Object.keys((multi ? v.sheetLayouts : v.layouts) ?? {}).length
+  const setMulti = (on: boolean) => {
+    if (!on) return set({ multi: false })
+    // "pas halaman" dan kertas "sesuai gambar" tidak cocok untuk banyak foto: mulai dari foto 9 cm di A4 potret
+    set({
+      multi: true,
+      pageSize: v.pageSize === 'fit' ? 'A4' : v.pageSize,
+      orientation: v.orientation === 'auto' ? 'portrait' : v.orientation,
+      ...(v.imageSize === 'fit' ? { imageSize: 'custom' as const, imageW: round(fromPt(toPt(9, 'cm'), unit), unit), imageH: null } : {}),
+    })
+  }
   return (
     <div>
       {heading && <p className="mb-4 text-[13px] font-semibold text-ink-muted">{t('opt.imagesHeading')}</p>}
-      {Object.keys(v.layouts ?? {}).length > 0 && (
+      <Segmented label={t('opt.arrange')} value={multi ? 'many' : 'one'} onChange={(a) => setMulti(a === 'many')}
+        options={[
+          { value: 'one', label: t('opt.arrangeOne'), hint: t('opt.arrangeOneHint') },
+          { value: 'many', label: t('opt.arrangeMany'), hint: t('opt.arrangeManyHint') },
+        ]} />
+      {manualCount > 0 && (
         <div className="mb-5 rounded-control bg-brand-50 p-3 text-xs text-ink-muted">
-          <p>{t('layout.manualNote', { count: Object.keys(v.layouts ?? {}).length })}</p>
-          <button type="button" className="mt-1.5 font-semibold text-brand-700 underline underline-offset-2" onClick={() => set({ layouts: {} })}>
-            {t('layout.resetAll')}
+          <p>{t(multi ? 'layout.sheetManualNote' : 'layout.manualNote', { count: manualCount })}</p>
+          <button type="button" className="mt-1.5 font-semibold text-brand-700 underline underline-offset-2"
+            onClick={() => set(multi ? { sheetLayouts: {} } : { layouts: {} })}>
+            {t(multi ? 'layout.rearrange' : 'layout.resetAll')}
           </button>
         </div>
       )}
-      <LayoutPreview value={v} files={files} />
+      {multi ? <SheetPreview value={v} files={files} /> : <LayoutPreview value={v} files={files} />}
       <Select label={t('opt.pageSize')} value={v.pageSize} onChange={(pageSize) => set({ pageSize })}
         options={[
           { value: 'A4', label: 'A4 (21 × 29,7 cm)' },
@@ -232,7 +291,7 @@ export function ImageOptionsPanel({ value, onChange, heading, files }: OptionsPr
           { value: 'Letter', label: 'Letter (8,5 × 11 in)' },
           { value: 'Legal', label: 'Legal (8,5 × 14 in)' },
           { value: 'A5', label: 'A5 (14,8 × 21 cm)' },
-          { value: 'fit', label: t('opt.pageSizeFit') },
+          ...(multi ? [] : [{ value: 'fit' as const, label: t('opt.pageSizeFit') }]),
           { value: 'custom', label: t('opt.pageSizeCustom') },
         ]} />
       {needsUnit && (
@@ -246,7 +305,7 @@ export function ImageOptionsPanel({ value, onChange, heading, files }: OptionsPr
       )}
       {v.pageSize !== 'fit' && (
         <Select label={t('opt.orientation')} value={v.orientation} onChange={(orientation) => set({ orientation })}
-          options={[{ value: 'auto', label: t('opt.auto') }, { value: 'portrait', label: t('opt.portrait') }, { value: 'landscape', label: t('opt.landscape') }]} />
+          options={[...(multi ? [] : [{ value: 'auto' as const, label: t('opt.auto') }]), { value: 'portrait', label: t('opt.portrait') }, { value: 'landscape', label: t('opt.landscape') }]} />
       )}
       <Select label={t('opt.margin')} value={String(v.margin) as '0' | '20' | '40'} onChange={(m) => set({ margin: Number(m) })}
         options={[{ value: '0', label: t('opt.marginNone') }, { value: '20', label: t('opt.marginSmall') }, { value: '40', label: t('opt.marginBig') }]} />
@@ -265,7 +324,11 @@ export function ImageOptionsPanel({ value, onChange, heading, files }: OptionsPr
           onW={(n) => set({ imageW: n ?? NaN })} onH={(n) => set({ imageH: n })}
           hint={t('opt.photoSizeHint')} error={imgErr ? t(imgErr) : null} />
       )}
-      {smallerThanArea && v.pageSize !== 'fit' && (
+      {multi && (
+        <Select label={t('opt.gap')} value={String(Math.round(fromPt(v.gap ?? DEFAULT_GAP_PT, 'mm')))} onChange={(g) => set({ gap: toPt(Number(g), 'mm') })}
+          options={[{ value: '0', label: t('opt.gapNone') }, { value: '2', label: '2 mm' }, { value: '5', label: '5 mm' }, { value: '10', label: '1 cm' }]} />
+      )}
+      {!multi && smallerThanArea && v.pageSize !== 'fit' && (
         <Select label={t('opt.position')} value={v.position ?? 'center'} onChange={(position) => set({ position })}
           options={[{ value: 'center', label: t('opt.posCenter') }, { value: 'top', label: t('opt.posTop') }, { value: 'top-left', label: t('opt.posTopLeft') }]} />
       )}

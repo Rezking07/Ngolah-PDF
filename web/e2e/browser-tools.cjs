@@ -256,6 +256,63 @@ const ok = (name, cond, info = '') => { results.push([cond ? 'PASS' : 'FAIL', na
       Math.abs(bbox[0] - 2 * cmPt) < 1 && Math.abs(bbox[1] - 3 * cmPt) < 1 && Math.abs(bbox[2] - bbox[0] - 8 * cmPt) < 1, bbox.join(','))
   }
 
+  // ---- Banyak foto per lembar (HVS), lembar ditambah otomatis
+  {
+    fs.mkdirSync(TMP + 'lembar', { recursive: true })
+    const names = []
+    for (let i = 1; i <= 7; i++) {
+      const n = TMP + `lembar/foto${i}.jpg`
+      fs.copyFileSync(FX + (i % 3 === 0 ? 'foto-besar.jpg' : 'foto.jpg'), n)
+      names.push(n)
+    }
+    await open('jpg-to-pdf', [])
+    await page.locator('input[type=file]').first().setInputFiles(names)
+    await page.getByText('Banyak foto per lembar').click()
+    const prev = page.getByTestId('sheet-preview')
+    await prev.waitFor()
+    const has = (txt) => prev.filter({ hasText: txt }).waitFor({ timeout: 8000 }).then(() => true, () => false)
+    ok('lembar: 7 foto 9 cm muat di 1 lembar A4', await has('7 foto → 1 lembar'), (await prev.innerText()).replace(/\n/g, ' / '))
+    await page.getByLabel('Ukuran foto: Lebar (cm)').fill('9,5')
+    await page.getByLabel('Ukuran foto: Tinggi (cm)').fill('13,5')
+    ok('lembar: foto besar → lembar ditambah otomatis', await has('7 foto → 2 lembar'), (await prev.innerText()).replace(/\n/g, ' / '))
+    await page.screenshot({ path: OUT + 'S14-sheet-cards.png' })
+    await page.getByRole('button', { name: 'Atur letak' }).first().click()
+    const dlg = page.getByRole('dialog')
+    await dlg.getByTestId('sheet-page').waitFor()
+    ok('lembar: editor menampilkan 4 foto di lembar 1 dari 2',
+      (await dlg.getByTestId('sheet-photo').count()) === 4 && (await dlg.getByTestId('sheet-counter').innerText()) === 'Lembar 1 dari 2')
+    // geser foto kedua dengan mouse: foto lain tidak ikut berpindah
+    const before = await dlg.getByTestId('sheet-photo').nth(0).boundingBox()
+    const bb = await dlg.getByTestId('sheet-photo').nth(1).boundingBox()
+    await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(bb.x + bb.width / 2 - 20, bb.y + bb.height / 2 + 15, { steps: 6 })
+    await page.mouse.up()
+    const after = await dlg.getByTestId('sheet-photo').nth(0).boundingBox()
+    ok('lembar: geser satu foto, foto lain tetap', Math.abs(before.x - after.x) < 1 && Math.abs(before.y - after.y) < 1)
+    // foto pertama: atur angka tepat 5 cm dari kiri dan atas
+    await dlg.getByTestId('sheet-photo').nth(0).focus()
+    await dlg.getByLabel('Dari kiri (cm)').fill('5')
+    await dlg.getByLabel('Dari atas (cm)').fill('5')
+    await page.screenshot({ path: OUT + 'S15-sheet-editor.png' })
+    // pindahkan foto terakhir lembar 2 ke lembar baru → 3 lembar
+    await dlg.getByRole('button', { name: 'Lembar berikutnya' }).last().click()
+    await dlg.getByRole('button', { name: 'Lembar baru' }).click()
+    ok('lembar: pindah ke lembar baru', (await dlg.getByTestId('sheet-counter').innerText()) === 'Lembar 3 dari 3')
+    await dlg.getByRole('button', { name: 'Selesai' }).click()
+    ok('lembar: ringkasan ikut berubah', await has('7 foto → 3 lembar'))
+    dl = await (async () => { await runBtn().click(); await page.waitForSelector('text=Selesai!'); return download(() => page.getByRole('button', { name: 'Unduh', exact: true }).click()) })()
+    fs.writeFileSync(TMP + 'lembar.pdf', dl.bytes)
+    const info = JSON.parse(require('child_process').execFileSync(__dirname + '/../../server/.venv/bin/python', ['-c',
+      'import sys,json,pymupdf;d=pymupdf.open(sys.argv[1]);print(json.dumps([{"w":p.rect.width,"h":p.rect.height,"img":[i["bbox"] for i in p.get_image_info()]} for p in d]))', TMP + 'lembar.pdf']).toString())
+    const cmPt = 72 / 2.54
+    ok('lembar: PDF 3 halaman A4 berisi 4 + 2 + 1 foto',
+      info.length === 3 && info.every((p) => Math.abs(p.w - 595.3) < 1 && Math.abs(p.h - 841.9) < 1) && info.map((p) => p.img.length).join() === '4,2,1',
+      info.map((p) => p.img.length).join())
+    const first = info[0].img.find((b) => Math.abs(b[0] - 5 * cmPt) < 1 && Math.abs(b[1] - 5 * cmPt) < 1)
+    ok('lembar: foto pertama tepat 5 cm dari kiri dan atas, lebar 9,5 cm', !!first && Math.abs(first[2] - first[0] - 9.5 * cmPt) < 1, JSON.stringify(info[0].img))
+  }
+
   // ---- Alat server tanpa server
   await page.goto(BASE + '/word-to-pdf')
   ok('server: link langsung menjelaskan server belum aktif', await page.getByText('belum aktif di situs ini').isVisible())

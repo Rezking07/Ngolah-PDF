@@ -7,23 +7,9 @@ import type { FileItem } from '../lib/types'
 import { NumberInput } from '../tools/options'
 import { Icon } from './Icons'
 
-type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
-const CORNERS: Handle[] = ['nw', 'ne', 'se', 'sw']
-const EDGES: Handle[] = ['n', 'e', 's', 'w']
-const CURSOR: Record<Handle, string> = {
-  nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize',
-}
-const HANDLE_POS: Record<Handle, [number, number]> = {
-  nw: [0, 0], n: [0.5, 0], ne: [1, 0], e: [1, 0.5], se: [1, 1], s: [0.5, 1], sw: [0, 1], w: [0, 0.5],
-}
+import { type Box, CORNERS, CURSOR, EDGES, type Handle, HANDLE_POS, keepOnPage, MIN_PT, resizeBox, SNAP_PX, snapBox } from './boxMath'
+
 const UNIT_LABEL: Record<LengthUnit, string> = { mm: 'mm', cm: 'cm', in: 'inci' }
-const MIN_PT = toPt(5, 'mm')
-const SNAP_PX = 7
-const KEEP_PT = toPt(10, 'mm')
-
-/** Kotak foto dalam pt, diukur dari kiri-atas halaman. */
-interface Box { l: number; t: number; w: number; h: number }
-
 const round = (v: number, unit: LengthUnit) => {
   const f = unit === 'mm' ? 1 : unit === 'cm' ? 10 : 100
   return Math.round(v * f) / f
@@ -97,43 +83,14 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
   const commitBox = (b: Box) => setPlacement({ cx: (b.l + b.w / 2) / pw, cy: (b.t + b.h / 2) / ph, wf: b.w / pw, ratio: b.h / b.w })
 
   /* ---------- tempel otomatis ke tepi, margin, dan tengah ---------- */
-  const snap = (b: Box, axes: { x: boolean; y: boolean }, off: boolean) => {
-    const tol = SNAP_PX / s
-    const v: number[] = []
-    const h: number[] = []
-    const out = { ...b }
-    if (!off && axes.x) {
-      const targets = [0, m, pw / 2, pw - m, pw].filter((x, i, a) => a.indexOf(x) === i)
-      let best: { d: number; shift: number; line: number } | null = null
-      for (const [edge, val] of [['l', b.l], ['c', b.l + b.w / 2], ['r', b.l + b.w]] as const) {
-        for (const tx of targets) {
-          if (edge === 'c' && tx !== pw / 2) continue
-          const d = Math.abs(val - tx)
-          if (d < tol && (!best || d < best.d)) best = { d, shift: tx - val, line: tx }
-        }
-      }
-      if (best) {
-        out.l += best.shift
-        v.push(best.line)
-      }
+  const snap = (b: Box, off: boolean) => {
+    if (off) {
+      setGuides({ v: [], h: [] })
+      return b
     }
-    if (!off && axes.y) {
-      const targets = [0, m, ph / 2, ph - m, ph].filter((y, i, a) => a.indexOf(y) === i)
-      let best: { d: number; shift: number; line: number } | null = null
-      for (const [edge, val] of [['t', b.t], ['c', b.t + b.h / 2], ['b', b.t + b.h]] as const) {
-        for (const ty of targets) {
-          if (edge === 'c' && ty !== ph / 2) continue
-          const d = Math.abs(val - ty)
-          if (d < tol && (!best || d < best.d)) best = { d, shift: ty - val, line: ty }
-        }
-      }
-      if (best) {
-        out.t += best.shift
-        h.push(best.line)
-      }
-    }
-    setGuides({ v, h })
-    return out
+    const r = snapBox(b, [0, m, pw / 2, pw - m, pw], [0, m, ph / 2, ph - m, ph], { x: [pw / 2], y: [ph / 2] }, SNAP_PX / s)
+    setGuides(r.guides)
+    return r.box
   }
 
   /* ---------- geser & tarik ---------- */
@@ -153,49 +110,10 @@ export default function LayoutEditor({ files, startId, options, onChange, onClos
     const dy = (e.clientY - d.y) / s
     const b0 = d.start
     if (d.kind === 'move') {
-      const b = snap({ ...b0, l: b0.l + dx, t: b0.t + dy }, { x: true, y: true }, e.altKey)
-      // sisakan sedikit foto di atas kertas supaya tidak hilang dari pandangan
-      const keepX = Math.min(b.w, KEEP_PT), keepY = Math.min(b.h, KEEP_PT)
-      b.l = Math.min(pw - keepX, Math.max(keepX - b.w, b.l))
-      b.t = Math.min(ph - keepY, Math.max(keepY - b.h, b.t))
-      commitBox(b)
+      commitBox(keepOnPage(snap({ ...b0, l: b0.l + dx, t: b0.t + dy }, e.altKey), pw, ph))
       return
     }
-    const free = !lock || e.shiftKey
-    const ratio = b0.h / b0.w
-    const [hx, hy] = HANDLE_POS[d.kind]
-    let { l, t: top, w, h } = b0
-    if (CORNERS.includes(d.kind)) {
-      // sudut: titik seberang jadi jangkar
-      const ax = hx === 0 ? b0.l + b0.w : b0.l
-      const ay = hy === 0 ? b0.t + b0.h : b0.t
-      const px = (hx === 0 ? b0.l : b0.l + b0.w) + dx
-      const py = (hy === 0 ? b0.t : b0.t + b0.h) + dy
-      w = Math.max(MIN_PT, hx === 0 ? ax - px : px - ax)
-      h = Math.max(MIN_PT, hy === 0 ? ay - py : py - ay)
-      if (!free) {
-        // ikuti arah tarikan yang paling jauh, rasio tetap
-        if (w * ratio > h) h = w * ratio
-        else w = h / ratio
-      }
-      l = hx === 0 ? ax - w : ax
-      top = hy === 0 ? ay - h : ay
-    } else if (d.kind === 'e' || d.kind === 'w') {
-      w = Math.max(MIN_PT, d.kind === 'e' ? b0.w + dx : b0.w - dx)
-      l = d.kind === 'w' ? b0.l + b0.w - w : b0.l
-      if (!free) {
-        h = w * ratio
-        top = b0.t + (b0.h - h) / 2
-      }
-    } else {
-      h = Math.max(MIN_PT, d.kind === 's' ? b0.h + dy : b0.h - dy)
-      top = d.kind === 'n' ? b0.t + b0.h - h : b0.t
-      if (!free) {
-        w = h / ratio
-        l = b0.l + (b0.w - w) / 2
-      }
-    }
-    commitBox({ l, t: top, w, h })
+    commitBox(resizeBox(b0, d.kind, dx, dy, !lock || e.shiftKey))
   }
 
   const onPointerUp = () => {

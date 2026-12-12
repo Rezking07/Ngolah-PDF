@@ -345,7 +345,16 @@
     "previewPage": "Halaman",
     "previewPhoto": "Foto",
     "previewFirst": "Pratinjau memakai foto pertama. Foto lain memakai aturan yang sama.",
-    "imageClamped": "Foto lebih besar dari area cetak, jadi dikecilkan supaya muat."
+    "imageClamped": "Foto lebih besar dari area cetak, jadi dikecilkan supaya muat.",
+    "arrange": "Susunan foto",
+    "arrangeOne": "1 foto per halaman",
+    "arrangeOneHint": "Setiap foto jadi satu halaman sendiri.",
+    "arrangeMany": "Banyak foto per lembar",
+    "arrangeManyHint": "Foto disusun rapat di satu kertas (mis. HVS A4). Lembar baru ditambah otomatis bila tidak muat.",
+    "sheetCount": "{{photos}} foto → {{sheets}} lembar",
+    "sheetFirst": "Gambar kecil ini lembar pertama. Lihat semua lembar lewat tombol \"Atur letak\".",
+    "gap": "Jarak antar foto",
+    "gapNone": "Rapat (tanpa jarak)"
   },
   "editor": {
     "addSignature": "Tambah tanda tangan",
@@ -423,6 +432,19 @@
     "done": "Selesai",
     "edit": "Atur letak",
     "manualNote": "{{count}} foto memakai letak yang Anda atur sendiri di editor, jadi pengaturan ukuran foto di bawah tidak berlaku untuk foto itu.",
-    "resetAll": "Kembalikan semua ke pengaturan"
+    "resetAll": "Kembalikan semua ke pengaturan",
+    "sheetTitle": "Atur lembar",
+    "sheetSub": "{{photos}} foto di {{sheets}} lembar",
+    "sheetHelp": "Klik foto untuk memilihnya, lalu geser atau tarik kotak di sudut untuk mengubah ukuran. Foto menempel ke tepi kertas dan foto lain; tahan Alt supaya tidak menempel, tahan Shift untuk mengubah lebar dan tinggi secara bebas.",
+    "selected": "Foto terpilih",
+    "toPrevSheet": "Lembar sebelumnya",
+    "toNextSheet": "Lembar berikutnya",
+    "toNewSheet": "Lembar baru",
+    "sameSizeAll": "Samakan ukuran semua foto",
+    "rearrange": "Susun ulang otomatis",
+    "prevSheet": "Lembar sebelumnya",
+    "nextSheet": "Lembar berikutnya",
+    "sheetCounter": "Lembar {{n}} dari {{total}}",
+    "sheetManualNote": "Susunan lembar sudah Anda atur sendiri di editor. Foto baru akan mengisi tempat yang masih kosong."
   }
 }

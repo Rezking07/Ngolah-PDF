@@ -42,6 +42,19 @@ export interface ImagePageOptions {
   position?: ImagePosition
   /** letak manual per foto (kunci = id file) */
   layouts?: Record<string, ManualPlacement>
+  /** true = banyak foto per lembar (disusun otomatis, lembar ditambah bila perlu) */
+  multi?: boolean
+  /** jarak antar foto di mode lembar, pt */
+  gap?: number
+  /** letak manual di mode lembar (kunci = id file) */
+  sheetLayouts?: Record<string, SheetManual>
+}
+
+/** Letak manual di mode lembar: ManualPlacement + nomor lembar (0 = pertama) dalam kelompok fotonya. */
+export interface SheetManual extends ManualPlacement {
+  page: number
+  /** urutan tumpukan: angka lebih besar digambar di atas */
+  z?: number
 }
 
 export const DEFAULT_IMAGE_OPTS: ImagePageOptions = {

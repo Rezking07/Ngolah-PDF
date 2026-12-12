@@ -60,3 +60,4 @@ Merek / logo / warna iLovePDF,brand,skip,yes,skip,milik iLovePDF; pakai identita
 Ukuran kertas custom untuk halaman foto (mm/cm/inci + F4/Legal/A5),convert,should,no,yes,"lebar × tinggi sendiri; orientasi otomatis ikut foto; validasi 2–200 cm"
 Ukuran & posisi foto di halaman (pas / persen / ukuran tertentu),convert,should,no,yes,"mis. pas foto 3 × 4 cm di kiri atas; pratinjau langsung di panel"
 Editor letak foto: geser & tarik ukuran dengan garis bantu (seperti aplikasi desain),convert,should,no,yes,"pratinjau di kartu, input angka, terapkan ke semua"
+Banyak foto per lembar (HVS) + lembar otomatis + editor lembar,convert,should,no,yes,"jarak antar foto, pindah lembar, foto yang diubah di atas"

@@ -184,11 +184,28 @@ export async function addImagePage(doc: PDFDocument, file: Blob, opts: ImagePage
 /* Gabung                                                              */
 /* ------------------------------------------------------------------ */
 
-export interface MergeInput {
-  kind: 'pdf' | 'image'
-  blob: Blob
-  /** letak foto manual dari editor (khusus gambar) */
-  layout?: ManualPlacement | null
+export type MergeInput =
+  | {
+    kind: 'pdf' | 'image'
+    blob: Blob
+    /** letak foto manual dari editor (khusus gambar) */
+    layout?: ManualPlacement | null
+  }
+  | {
+    /** satu lembar berisi beberapa foto; kotak dalam pt dari kiri-atas */
+    kind: 'sheet'
+    pw: number
+    ph: number
+    items: { blob: Blob; l: number; t: number; w: number; h: number }[]
+  }
+
+async function addSheetPage(doc: PDFDocument, sheet: Extract<MergeInput, { kind: 'sheet' }>) {
+  const page = doc.addPage([sheet.pw, sheet.ph])
+  for (const it of sheet.items) {
+    const prepared = await prepareImage(it.blob)
+    const img = prepared.type === 'jpg' ? await doc.embedJpg(prepared.bytes) : await doc.embedPng(prepared.bytes)
+    page.drawImage(img, { x: it.l, y: sheet.ph - it.t - it.h, width: it.w, height: it.h })
+  }
 }
 
 export async function mergeInputs(
@@ -199,7 +216,9 @@ export async function mergeInputs(
   const out = await PDFDocument.create()
   for (let i = 0; i < inputs.length; i++) {
     const it = inputs[i]
-    if (it.kind === 'pdf') {
+    if (it.kind === 'sheet') {
+      await addSheetPage(out, it)
+    } else if (it.kind === 'pdf') {
       const src = await loadPdf(new Uint8Array(await it.blob.arrayBuffer()))
       const pages = await out.copyPages(src, src.getPageIndices())
       pages.forEach((p) => out.addPage(p))

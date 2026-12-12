@@ -4,7 +4,7 @@ import type { IconName } from '../components/Icons'
 import { GB, SERVER_URL } from '../config'
 import { baseName, pdfBlob, readBytes } from '../lib/files'
 import { customImageError, customPageError, DEFAULT_IMAGE_OPTS, type ImagePageOptions } from '../lib/pdf/imageLayout'
-import type { WatermarkOptions } from '../lib/pdf/ops'
+import type { MergeInput, WatermarkOptions } from '../lib/pdf/ops'
 import { postFile } from '../lib/server'
 import type { Category, FileItem, FileKind, OutputFile, PageState, Placement, RunResult } from '../lib/types'
 import {
@@ -100,13 +100,49 @@ function serverTool(
 
 /* ---------------- daftar alat ---------------- */
 
+/** Ukuran foto (px); dari hasil inspeksi, atau dibaca ulang bila belum ada. */
+async function imageDims(f: FileItem): Promise<[number, number]> {
+  if (f.imgW && f.imgH) return [f.imgW, f.imgH]
+  const bmp = await createImageBitmap(f.file)
+  const d: [number, number] = [bmp.width, bmp.height]
+  bmp.close()
+  return d
+}
+
+/** Mode banyak foto per lembar: foto berurutan disusun ke lembar, PDF tetap di tempatnya. */
+async function sheetInputs(files: FileItem[], options: ImagePageOptions): Promise<MergeInput[]> {
+  const { drawOrder, packSheets } = await import('../lib/pdf/sheetLayout')
+  const out: MergeInput[] = []
+  let i = 0
+  while (i < files.length) {
+    if (files[i].kind !== 'image') {
+      out.push({ kind: 'pdf', blob: files[i].file })
+      i++
+      continue
+    }
+    const group: FileItem[] = []
+    while (i < files.length && files[i].kind === 'image') group.push(files[i++])
+    const sized = await Promise.all(group.map(async (f) => {
+      const [w, h] = await imageDims(f)
+      return { id: f.id, iw: w * 0.75, ih: h * 0.75 }
+    }))
+    const P = packSheets(sized, options)
+    for (let p = 0; p < P.pages; p++) {
+      out.push({
+        kind: 'sheet', pw: P.pw, ph: P.ph,
+        items: drawOrder(group.filter((f) => P.rects[f.id].page === p), P.rects).map((f) => ({ blob: f.file, ...P.rects[f.id] })),
+      })
+    }
+  }
+  return out
+}
+
 const mergeRun = async ({ files, options, onProgress }: RunContext<ImagePageOptions>): Promise<RunResult> => {
   const { mergeInputs } = await ops()
-  const bytes = await mergeInputs(
-    files.map((f) => ({ kind: f.kind === 'image' ? 'image' : 'pdf', blob: f.file, layout: options.layouts?.[f.id] })),
-    options,
-    (d, n) => onProgress(d / n),
-  )
+  const inputs: MergeInput[] = options.multi
+    ? await sheetInputs(files, options)
+    : files.map((f) => ({ kind: f.kind === 'image' ? 'image' : 'pdf', blob: f.file, layout: options.layouts?.[f.id] }))
+  const bytes = await mergeInputs(inputs, options, (d, n) => onProgress(d / n))
   return one('olahpdf-gabungan.pdf', bytes, sumSize(files))
 }
 

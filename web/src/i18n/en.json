@@ -345,7 +345,16 @@
     "previewPage": "Page",
     "previewPhoto": "Photo",
     "previewFirst": "The preview uses the first photo. Other photos follow the same settings.",
-    "imageClamped": "The photo is bigger than the printable area, so it was scaled down to fit."
+    "imageClamped": "The photo is bigger than the printable area, so it was scaled down to fit.",
+    "arrange": "Photo arrangement",
+    "arrangeOne": "1 photo per page",
+    "arrangeOneHint": "Each photo becomes its own page.",
+    "arrangeMany": "Many photos per sheet",
+    "arrangeManyHint": "Photos are packed onto one sheet of paper (e.g. A4). New sheets are added automatically when they no longer fit.",
+    "sheetCount": "{{photos}} photo(s) → {{sheets}} sheet(s)",
+    "sheetFirst": "This thumbnail is the first sheet. See every sheet with the \"Arrange\" button.",
+    "gap": "Space between photos",
+    "gapNone": "None (touching)"
   },
   "editor": {
     "addSignature": "Add signature",
@@ -423,6 +432,19 @@
     "done": "Done",
     "edit": "Arrange",
     "manualNote": "{{count}} photo(s) use a position you set in the editor; the photo size settings below do not apply to them.",
-    "resetAll": "Reset all to settings"
+    "resetAll": "Reset all to settings",
+    "sheetTitle": "Arrange sheet",
+    "sheetSub": "{{photos}} photo(s) on {{sheets}} sheet(s)",
+    "sheetHelp": "Click a photo to select it, then drag it or pull a corner square to resize. Photos snap to the paper edges and to each other; hold Alt to stop snapping, hold Shift to change width and height freely.",
+    "selected": "Selected photo",
+    "toPrevSheet": "Previous sheet",
+    "toNextSheet": "Next sheet",
+    "toNewSheet": "New sheet",
+    "sameSizeAll": "Make all photos this size",
+    "rearrange": "Rearrange automatically",
+    "prevSheet": "Previous sheet",
+    "nextSheet": "Next sheet",
+    "sheetCounter": "Sheet {{n}} of {{total}}",
+    "sheetManualNote": "You have arranged the sheets yourself in the editor. New photos fill the space that is still free."
   }
 }
