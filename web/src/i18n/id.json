@@ -67,6 +67,12 @@
       "action": "Kecilkan",
       "keywords": "compress kompres ukuran size"
     },
+    "scan-doc": {
+      "name": "Scan Dokumen",
+      "desc": "Foto kertas pakai kamera HP, sudutnya dideteksi otomatis, diluruskan, dibersihkan dari bayangan, lalu jadi PDF rapi.",
+      "action": "Buat PDF",
+      "keywords": "scan scanner pindai kamera foto camscanner dokumen kertas lkpd"
+    },
     "jpg-to-pdf": {
       "name": "Gambar ke PDF",
       "desc": "Ubah foto JPG, PNG, atau WebP menjadi PDF dengan ukuran kertas pilihan.",
@@ -457,5 +463,56 @@
     "realZoom": "Ukuran asli",
     "fitZoom": "Muat di layar",
     "realZoomHint": "Tampilkan kertas seukuran aslinya di layar (perkiraan; tiap layar sedikit berbeda). Cocokkan dengan penggaris."
+  },
+  "scan": {
+    "takePhoto": "Ambil foto",
+    "pickPhotos": "Pilih dari galeri",
+    "tip": "Taruh kertas di permukaan yang lebih gelap dan foto dari atas. Sudut kertas akan dicari otomatis; Anda bisa menggesernya sendiri.",
+    "pages_one": "{{count}} halaman",
+    "pages_other": "{{count}} halaman",
+    "editPage": "Atur halaman {{n}}",
+    "checkCorners": "Cek sudutnya",
+    "moveLeft": "Geser ke kiri",
+    "moveRight": "Geser ke kanan",
+    "crop": "Atur sudut",
+    "rotate": "Putar",
+    "delete": "Hapus halaman",
+    "addCamera": "Foto lagi",
+    "addGallery": "Tambah dari galeri",
+    "filter": "Filter",
+    "f": {
+      "magic": "Ajaib",
+      "original": "Asli",
+      "gray": "Abu-abu",
+      "bw": "Hitam putih"
+    },
+    "fHint": {
+      "magic": "Bayangan diratakan, kertas jadi putih, tulisan lebih tegas. Warna tetap.",
+      "original": "Hanya diluruskan, warna foto tidak diubah.",
+      "gray": "Seperti Ajaib, tapi tanpa warna. Cocok untuk catatan.",
+      "bw": "Hitam dan putih tajam, file paling kecil. Cocok untuk teks dan formulir."
+    },
+    "paper": "Ukuran kertas PDF",
+    "p": {
+      "auto": "Sesuai dokumen",
+      "a4": "A4",
+      "f4": "F4 / Folio",
+      "letter": "Letter"
+    },
+    "hq": "Kualitas tinggi",
+    "hqOn": "Lebih tajam untuk dicetak, file lebih besar.",
+    "hqOff": "Cukup tajam untuk dibaca dan dikirim, file lebih kecil.",
+    "makePdf_one": "Buat PDF ({{count}} halaman)",
+    "makePdf_other": "Buat PDF ({{count}} halaman)",
+    "cancel": "Batal",
+    "apply": "Simpan",
+    "dragCorners": "Geser titik ke sudut kertas",
+    "corner": "Sudut {{n}}",
+    "auto": "Deteksi otomatis",
+    "full": "Seluruh foto",
+    "notFound": "Kertas tidak terdeteksi. Geser titiknya sendiri, atau foto di atas permukaan yang lebih gelap.",
+    "notImage": "{{name}} bukan foto.",
+    "unreadable": "{{name}} tidak bisa dibuka. Coba simpan sebagai JPG dulu.",
+    "failed": "Gagal membuat PDF."
   }
 }

@@ -1,0 +1,24 @@
+{
+  "name": "OlahPDF",
+  "short_name": "OlahPDF",
+  "description": "Gabung, pisah, kecilkan, scan, dan tanda tangani PDF langsung di perangkat. Gratis, tanpa daftar.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f4f6",
+  "theme_color": "#4A2D8F",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scan Dokumen", "url": "./#/scan-doc", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Gabung PDF", "url": "./#/merge-pdf" },
+    { "name": "Kecilkan PDF", "url": "./#/compress-pdf" }
+  ]
+}

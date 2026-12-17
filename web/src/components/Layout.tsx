@@ -53,7 +53,7 @@ export default function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface-raised focus:px-4 focus:py-2">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface-raised/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface-raised/90 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink">
             <Logo size={30} />
@@ -74,7 +74,7 @@ export default function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-line bg-surface-raised">
+      <footer className="border-t border-line bg-surface-raised pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-page flex-col gap-3 px-4 py-8 text-sm text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             © {new Date().getFullYear()} {APP_NAME}. {t('footer.made')}
