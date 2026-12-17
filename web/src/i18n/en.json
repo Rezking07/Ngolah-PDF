@@ -67,6 +67,12 @@
       "action": "Compress",
       "keywords": "shrink size reduce kecilkan"
     },
+    "scan-doc": {
+      "name": "Scan Document",
+      "desc": "Snap paper with your phone camera: edges are found automatically, straightened, cleaned of shadows and saved as a tidy PDF.",
+      "action": "Create PDF",
+      "keywords": "scan scanner camera photo camscanner document paper"
+    },
     "jpg-to-pdf": {
       "name": "Images to PDF",
       "desc": "Turn JPG, PNG or WebP photos into a PDF on the paper size you pick.",
@@ -457,5 +463,56 @@
     "realZoom": "Actual size",
     "fitZoom": "Fit to screen",
     "realZoomHint": "Show the paper at its real size on screen (approximate; every screen is a little different). Check it with a ruler."
+  },
+  "scan": {
+    "takePhoto": "Take photo",
+    "pickPhotos": "Choose from gallery",
+    "tip": "Put the paper on a darker surface and shoot from above. Corners are found automatically; you can drag them yourself.",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "editPage": "Edit page {{n}}",
+    "checkCorners": "Check corners",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "crop": "Adjust corners",
+    "rotate": "Rotate",
+    "delete": "Delete page",
+    "addCamera": "Take another",
+    "addGallery": "Add from gallery",
+    "filter": "Filter",
+    "f": {
+      "magic": "Magic",
+      "original": "Original",
+      "gray": "Grayscale",
+      "bw": "Black & white"
+    },
+    "fHint": {
+      "magic": "Shadows evened out, paper turns white, writing gets crisper. Colours kept.",
+      "original": "Only straightened; photo colours untouched.",
+      "gray": "Like Magic, without colour. Good for notes.",
+      "bw": "Sharp black and white, smallest file. Good for text and forms."
+    },
+    "paper": "PDF paper size",
+    "p": {
+      "auto": "Match document",
+      "a4": "A4",
+      "f4": "F4 / Folio",
+      "letter": "Letter"
+    },
+    "hq": "High quality",
+    "hqOn": "Sharper for printing, larger file.",
+    "hqOff": "Sharp enough to read and send, smaller file.",
+    "makePdf_one": "Create PDF ({{count}} page)",
+    "makePdf_other": "Create PDF ({{count}} pages)",
+    "cancel": "Cancel",
+    "apply": "Save",
+    "dragCorners": "Drag the dots to the paper corners",
+    "corner": "Corner {{n}}",
+    "auto": "Auto detect",
+    "full": "Whole photo",
+    "notFound": "No paper found. Drag the dots yourself, or shoot on a darker surface.",
+    "notImage": "{{name}} is not a photo.",
+    "unreadable": "{{name}} could not be opened. Try saving it as JPG first.",
+    "failed": "Could not create the PDF."
   }
 }

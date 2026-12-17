@@ -79,3 +79,9 @@ Hugging Face tidak lagi menggratiskan Space Docker; yang gratis hanya Static. Se
 - Kartu foto dan pratinjau panel ikut menampilkan putaran.
 - Tes: unit 35/35; e2e browser 60/60 (foto merah|biru diputar kanan → di PDF merah di atas, halaman tegak; A4 di mode ukuran asli = 793,7 px CSS; foto di lembar berputar di titik tengahnya dan terukur tepat di PDF); e2e media 21/21.
 
+
+## 2026-12-17 · Scan Dokumen + bisa dipasang sebagai aplikasi (PWA)
+
+- Alat baru **Scan Dokumen** (`pages/ScanPage.tsx`, `lib/scan/`): ambil foto atau pilih dari galeri, banyak halaman sekaligus. Sudut kertas dicari otomatis (ambang Otsu → komponen terang terbesar → titik ekstrem diagonal); bisa digeser sendiri dengan kaca pembesar, tombol panah, "Deteksi otomatis", "Seluruh foto", putar 90°. Perspektif diluruskan dengan homografi + interpolasi bilinear. Filter **Ajaib** (bayangan diratakan dengan membagi perkiraan terang kertas, kertas jadi putih, warna tetap), **Asli**, **Abu-abu**, **Hitam putih**. Halaman bisa diurutkan dan dihapus. PDF: A4, F4, Letter, atau sesuai dokumen; kualitas standar (2000 px, JPEG 0,8) atau tinggi (2800 px, 0,9). Hasil memakai halaman hasil yang sama dengan alat lain.
+- **PWA**: `manifest.webmanifest`, ikon (192/512, maskable, apple-touch-icon), `sw.js` (halaman: jaringan dulu lalu cache; aset ber-hash: cache dulu; server konversi tidak disentuh), meta iOS, padding safe-area untuk mode layar penuh. Bisa dipasang lewat Safari → Bagikan → Tambah ke Layar Utama.
+- Tes: unit 43/43 (8 baru untuk homografi, urutan sudut, deteksi kertas miring, tanpa kertas → null, pelurusan, filter ajaib dan hitam putih, putar, batas ukuran). Uji browser: foto kertas miring dengan bayangan → 2 halaman A4, sudut terdeteksi, tanpa galat konsol.

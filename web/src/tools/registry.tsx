@@ -235,6 +235,12 @@ export const TOOLS: ToolDef<any>[] = [
 
   /* ===== Konversi ===== */
   {
+    // halaman sendiri (pages/ScanPage.tsx); entri ini untuk beranda & pencarian
+    id: 'scan-doc', category: 'convert', icon: 'scan', accepts: ['image'], multiple: true, minFiles: 1,
+    runsOn: 'browser', workspace: 'files',
+    async run() { throw new Error('scan-doc punya halaman sendiri') },
+  },
+  {
     id: 'jpg-to-pdf', category: 'convert', icon: 'image', accepts: ['image'], multiple: true, minFiles: 1,
     runsOn: 'browser', workspace: 'files', imageLayout: true, defaults: DEFAULT_IMAGE_OPTS, Options: ImageOptionsPanel,
     validate: validateImageOpts,

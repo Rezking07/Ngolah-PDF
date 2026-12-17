@@ -7,6 +7,7 @@ import NotFound from './pages/NotFound'
 // Halaman alat memuat pdf.js; dipisah supaya beranda cepat terbuka
 const ToolPage = lazy(() => import('./pages/ToolPage'))
 const About = lazy(() => import('./pages/About'))
+const ScanPage = lazy(() => import('./pages/ScanPage'))
 
 function Loading() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="tentang" element={<About />} />
+            <Route path="scan-doc" element={<ScanPage />} />
             <Route path=":toolId" element={<ToolPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>

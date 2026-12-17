@@ -50,7 +50,7 @@ Compare PDF,security,could,yes,no,
 Batas ukuran file + pesan error jelas,platform,must,yes,yes,"200 MB browser, 50 MB server"
 File di server langsung dihapus setelah diproses,platform,must,yes,yes,diuji di tests/test_app.py
 "Label ""Diproses di perangkat Anda"" vs ""Diproses di server""",platform,must,no,yes,transparansi privasi; pembeda
-Bisa dipasang sebagai PWA / offline untuk tool browser,platform,could,no,no,
+Bisa dipasang sebagai PWA / offline untuk tool browser,platform,could,no,yes,"manifest + service worker; ikon Home Screen iPhone/iPad/Android"
 Workflows (rangkai beberapa tool tersimpan),workflows,could,yes,no,v2
 PDF Intelligence (AI ringkas / terjemah / chat),ai,skip,yes,skip,butuh API berbayar; v2 bila ada kunci API
 Akun / login / riwayat file,account,skip,yes,skip,keputusan user: tanpa akun
@@ -62,3 +62,4 @@ Ukuran & posisi foto di halaman (pas / persen / ukuran tertentu),convert,should,
 Editor letak foto: geser & tarik ukuran dengan garis bantu (seperti aplikasi desain),convert,should,no,yes,"pratinjau di kartu, input angka, terapkan ke semua"
 Banyak foto per lembar (HVS) + lembar otomatis + editor lembar,convert,should,no,yes,"jarak antar foto, pindah lembar, foto yang diubah di atas"
 Putar foto 90° + ukuran asli (label cm / perkiraan dpi / tampilan 100%),convert,should,no,yes,"putar tanpa encode ulang"
+Scan dokumen dari kamera (deteksi sudut / luruskan perspektif / filter / multi halaman → PDF),convert,should,no,yes,"browser; ala CamScanner; filter Ajaib/Asli/Abu-abu/Hitam putih"
